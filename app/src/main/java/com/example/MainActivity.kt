@@ -11,9 +11,20 @@ import com.example.ui.navigation.QuickWinNavHost
 import com.example.ui.theme.QuickWinTheme
 import com.google.android.libraries.ads.mobile.sdk.MobileAds
 import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
+import com.unity3d.ads.IUnityAdsInitializationListener
+import com.unity3d.ads.UnityAds
+import com.unity3d.ads.UnityAdsInitializationError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+
+object QuickWinAdConfig {
+    const val ADMOB_APP_ID = "ca-app-pub-8949562296024873~8151803123"
+    const val UNITY_GAME_ID = "800526726"
+    const val UNITY_BANNER_PLACEMENT = "BP_Banner_Android"
+    const val UNITY_INTERSTITIAL_PLACEMENT = "BP_Interstitial_Android"
+    const val UNITY_REWARDED_PLACEMENT = "BP_Rewarded_Android"
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,10 +35,30 @@ class MainActivity : ComponentActivity() {
             runCatching {
                 MobileAds.initialize(
                     applicationContext,
-                    InitializationConfig.Builder("ca-app-pub-8949562296024873~8151803123").build()
+                    InitializationConfig.Builder(QuickWinAdConfig.ADMOB_APP_ID).build()
                 )
             }
         }
+
+        // Initialize Unity Ads early so its placements can be loaded by task screens.
+        @Suppress("DEPRECATION")
+        UnityAds.initialize(
+            applicationContext,
+            QuickWinAdConfig.UNITY_GAME_ID,
+            false,
+            object : IUnityAdsInitializationListener {
+                override fun onInitializationComplete() {
+                    android.util.Log.i("QuickWinAds", "Unity Ads initialized")
+                }
+
+                override fun onInitializationFailed(
+                    error: UnityAdsInitializationError,
+                    message: String
+                ) {
+                    android.util.Log.e("QuickWinAds", "Unity Ads initialization failed: $error - $message")
+                }
+            }
+        )
 
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
