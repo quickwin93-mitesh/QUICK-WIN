@@ -4,7 +4,6 @@ import android.app.Activity
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import com.example.BuildConfig
 import com.example.QuickWinAdConfig
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdPreloader
@@ -35,11 +34,7 @@ object QuickWinAdManager {
             finishOnce()
         }, TRANSITION_TIMEOUT_MS)
 
-        val admobId = if (BuildConfig.DEBUG) {
-            "/21775744923/example/interstitial"
-        } else {
-            QuickWinAdConfig.ADMOB_INTERSTITIAL
-        }
+        val admobId = QuickWinAdConfig.ADMOB_INTERSTITIAL
         val ad = runCatching { InterstitialAdPreloader.pollAd(admobId) }.getOrNull()
         if (ad != null) {
             ad.adEventCallback = object : InterstitialAdEventCallback {
