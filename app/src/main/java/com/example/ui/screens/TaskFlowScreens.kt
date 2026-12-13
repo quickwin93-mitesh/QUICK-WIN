@@ -673,27 +673,25 @@ private fun QuickWinYouTubePlayer(
             ?: videoUrl.substringAfterLast('/').substringBefore('?')
         ).orEmpty().take(11)
 
+    val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         AndroidView(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(520.dp)
+                .height(640.dp)
                 .clip(RoundedCornerShape(14.dp)),
             factory = { viewContext ->
                 WebView(viewContext).apply {
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
-                    settings.mediaPlaybackRequiresUserGesture = true
-                    settings.loadsImagesAutomatically = true
-                    settings.blockNetworkImage = false
+                    settings.mediaPlaybackRequiresUserGesture = false
                     settings.javaScriptCanOpenWindowsAutomatically = false
                     settings.databaseEnabled = true
                     settings.setSupportMultipleWindows(false)
-                    settings.loadWithOverviewMode = true
+                    settings.loadWithOverviewMode = false
                     settings.useWideViewPort = true
                     settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                     setBackgroundColor(android.graphics.Color.BLACK)
-                    android.webkit.CookieManager.getInstance().setAcceptCookie(true)
                     android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                     webChromeClient = WebChromeClient()
                     webViewClient = object : WebViewClient() {
@@ -703,18 +701,16 @@ private fun QuickWinYouTubePlayer(
                             error: android.webkit.WebResourceError
                         ) {
                             if (request.isForMainFrame) {
-                                android.util.Log.e("QuickWinVideo", "Main frame load error: ${error.errorCode} ${error.description}")
+                                android.util.Log.e("QuickWinVideo", "YouTube load error: ${error.description}")
                             }
-                        }
-
-                        override fun onPageFinished(view: WebView, url: String) {
-                            android.util.Log.d("QuickWinVideo", "Player page loaded: $url")
                         }
                     }
                     addJavascriptInterface(object {
                         @JavascriptInterface
                         fun onWatchTimeCompleted() {
-                            Handler(Looper.getMainLooper()).post { onVideoCompleted() }
+                            Handler(Looper.getMainLooper()).post {
+                                onVideoCompleted()
+                            }
                         }
 
                         @JavascriptInterface
@@ -722,24 +718,21 @@ private fun QuickWinYouTubePlayer(
                             android.util.Log.e("QuickWinVideo", "YouTube player error code: $code")
                         }
                     }, "QuickWinBridge")
-                }
-            },
-            update = { webView ->
-                val previousVideoId = webView.getTag(android.R.id.content) as? String
-                if (previousVideoId != videoId) {
-                    webView.setTag(android.R.id.content, videoId)
+
+                    // Use YouTube's official IFrame Player API. Playback starts from the
+                    // user's tap, avoiding WebView autoplay/audio-only failures.
                     val html = """
                         <!doctype html>
                         <html>
                         <head>
-                          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+                          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
                           <meta name="referrer" content="strict-origin-when-cross-origin">
                           <style>
                             html, body { margin:0; padding:0; width:100%; height:100%;
                               background:#000; overflow:hidden; }
                             #player { position:absolute; inset:0; width:100%; height:100%; }
-                            iframe { position:absolute; inset:0; width:100%; height:100%;
-                              border:0; display:block; }
+                            #player iframe { position:absolute; inset:0; width:100% !important;
+                              height:100% !important; border:0; display:block; }
                           </style>
                         </head>
                         <body>
@@ -755,18 +748,22 @@ private fun QuickWinYouTubePlayer(
                                 width: '100%',
                                 height: '100%',
                                 videoId: '$videoId',
+                                host: 'https://www.youtube.com',
                                 playerVars: {
                                   playsinline: 1,
                                   controls: 1,
                                   rel: 0,
                                   enablejsapi: 1,
-                                  origin: 'https://quickwin.app',
+                                  origin: window.location.origin,
                                   autoplay: 0,
+                                  mute: 0,
                                   fs: 1,
-                                  modestbranding: 1
+                                  iv_load_policy: 3,
+                                  widget_referrer: 'https://quickwin.app/'
                                 },
                                 events: {
                                   onReady: function(event) {
+                                    // Preserve native player audio controls and user-initiated playback.
                                     var frame = event.target.getIframe();
                                     frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
                                     frame.setAttribute('allowfullscreen', 'true');
@@ -787,9 +784,10 @@ private fun QuickWinYouTubePlayer(
                         </body>
                         </html>
                     """.trimIndent()
-                    webView.loadDataWithBaseURL("https://quickwin.app/", html, "text/html", "UTF-8", null)
+                    loadDataWithBaseURL("https://quickwin.app/", html, "text/html", "UTF-8", null)
                 }
-            }
+            },
+            update = { }
         )
     }
 }
