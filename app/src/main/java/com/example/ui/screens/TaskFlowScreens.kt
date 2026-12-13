@@ -666,7 +666,7 @@ private fun QuickWinYouTubePlayer(
                 val marker = segments.indexOfFirst { it == "shorts" || it == "embed" || it == "live" }
                 when {
                     marker >= 0 && marker + 1 < segments.size -> segments[marker + 1]
-                    parsed.host?.contains("youtu.be", ignoreCase = true) == true -> segments.lastOrNull()
+                    parsed?.host?.contains("youtu.be", ignoreCase = true) == true -> segments.lastOrNull()
                     else -> null
                 }
             }
