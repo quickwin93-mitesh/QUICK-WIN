@@ -741,11 +741,11 @@ private fun QuickWinYouTubePlayer(
                               controls: 1,
                               rel: 0,
                               enablejsapi: 1,
-                              origin: 'https://www.youtube-nocookie.com'
+                              origin: 'https://www.youtube.com'
                             },
                             events: {
                               onStateChange: function(event) {
-                                // Unlock only when YouTube reports the entire video has ended.
+                                // Count only active playback time; pausing the video pauses this timer.
                                 wasPlaying = (event.data === YT.PlayerState.PLAYING);
                               },
                               onError: function(event) {
@@ -763,22 +763,5 @@ private fun QuickWinYouTubePlayer(
         },
         update = { }
     )
-    TextButton(
-        onClick = {
-            runCatching {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(videoUrl)))
-            }.onFailure {
-                android.util.Log.e("QuickWinVideo", "Unable to open YouTube link", it)
-            }
-        },
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            text = "OPEN VIDEO ON YOUTUBE",
-            color = EmeraldGlow,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-    }
     }
 }
