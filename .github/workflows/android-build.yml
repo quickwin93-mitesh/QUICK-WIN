@@ -5,6 +5,7 @@ on:
     branches:
       - stage-2-internet-gate
       - stage-3-continuous-internet-lock
+      - stage-4-youtube-video-links
   workflow_dispatch:
 
 jobs:
