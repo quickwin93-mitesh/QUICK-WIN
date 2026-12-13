@@ -15,6 +15,7 @@ import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.PreloadConfiguration
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdPreloader
 import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAdPreloader
+import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAdEventCallback
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdPreloader
 import com.unity3d.ads.IUnityAdsInitializationListener
 import com.unity3d.ads.UnityAds
@@ -39,6 +40,25 @@ object QuickWinAdConfig {
 }
 
 class MainActivity : ComponentActivity() {
+    private var hasResumedOnce = false
+    override fun onResume() {
+        super.onResume()
+        if (hasResumedOnce && QuickWinAdConfig.admobInitialized) {
+            val appOpenId = if (BuildConfig.DEBUG) "/21775744923/example/app-open" else QuickWinAdConfig.ADMOB_APP_OPEN
+            runCatching { AppOpenAdPreloader.pollAd(appOpenId) }.getOrNull()?.let { ad ->
+                ad.adEventCallback = object : AppOpenAdEventCallback {
+                    override fun onAdImpression() {
+                        android.util.Log.i("QuickWinAds", "App Open impression")
+                    }
+                }
+                runCatching { ad.show(this) }.onFailure {
+                    android.util.Log.e("QuickWinAds", "App Open show failed", it)
+                }
+            }
+        }
+        hasResumedOnce = true
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
