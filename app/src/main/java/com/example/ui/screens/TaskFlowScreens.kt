@@ -126,7 +126,7 @@ fun SequentialTaskScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 18.dp, vertical = 14.dp)
+                    .padding(horizontal = 12.dp, vertical = 14.dp)
                     .widthIn(max = 600.dp)
                     .align(Alignment.TopCenter)
             ) {
@@ -257,10 +257,10 @@ fun SequentialTaskScreen(
                             )
                             QuickWinYouTubePlayer(
                                 videoUrl = task.youtubeVideoUrl,
-                                onThirtyFiveSecondsCompleted = { videoCompleted = true }
+                                onVideoCompleted = { videoCompleted = true }
                             )
                             Text(
-                                text = if (videoCompleted) "Video Status: Completed (35 seconds watched)" else "Video Status: In progress — keep the video playing",
+                                text = if (videoCompleted) "Video Status: Completed" else "Video Status: In progress — play the full video with sound",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (videoCompleted) EmeraldGlow else SlateLight
                             )
@@ -275,12 +275,12 @@ fun SequentialTaskScreen(
                         TaskRequirementStatus(
                             label = "Video Status",
                             complete = videoCompleted,
-                            waitingText = "Watch at least 35 seconds of video playback"
+                            waitingText = "Watch the complete video until it ends"
                         )
                         TaskRequirementStatus(
                             label = "Next Task Status",
                             complete = videoCompleted,
-                            waitingText = "Unlocks after 35 seconds of active playback"
+                            waitingText = "Unlocks after the complete video finishes"
                         )
                     }
                 }
@@ -321,7 +321,7 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = "Keep the video playing for 35 seconds to unlock the next step.",
+                        text = "Play the complete video with sound to unlock the next step.",
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
@@ -656,7 +656,7 @@ private fun TaskRequirementStatus(
 @Composable
 private fun QuickWinYouTubePlayer(
     videoUrl: String,
-    onThirtyFiveSecondsCompleted: () -> Unit
+    onVideoCompleted: () -> Unit
 ) {
     // Extract the official YouTube video ID from Shorts, watch, embed and youtu.be URLs.
     val parsed = runCatching { Uri.parse(videoUrl) }.getOrNull()
@@ -710,7 +710,7 @@ private fun QuickWinYouTubePlayer(
                         @JavascriptInterface
                         fun onWatchTimeCompleted() {
                             Handler(Looper.getMainLooper()).post {
-                                onThirtyFiveSecondsCompleted()
+                                onVideoCompleted()
                             }
                         }
 
@@ -740,18 +740,7 @@ private fun QuickWinYouTubePlayer(
                           <div id="player"></div>
                           <script>
                             var player;
-                            var watchedSeconds = 0;
-                            var unlocked = false;
-                            var wasPlaying = false;
-                            setInterval(function() {
-                              if (wasPlaying && !unlocked) {
-                                watchedSeconds += 0.25;
-                                if (watchedSeconds >= 35) {
-                                  unlocked = true;
-                                  QuickWinBridge.onWatchTimeCompleted();
-                                }
-                              }
-                            }, 250);
+                            var completed = false;
                             var tag = document.createElement('script');
                             tag.src = 'https://www.youtube.com/iframe_api';
                             document.head.appendChild(tag);
@@ -769,8 +758,20 @@ private fun QuickWinYouTubePlayer(
                                   autoplay: 0
                                 },
                                 events: {
+                                  onReady: function(event) {
+                                    // Keep audio enabled; playback still requires the user's tap.
+                                    event.target.unMute();
+                                    event.target.setVolume(100);
+                                  },
                                   onStateChange: function(event) {
-                                    wasPlaying = (event.data === YT.PlayerState.PLAYING);
+                                    if (event.data === YT.PlayerState.PLAYING) {
+                                      event.target.unMute();
+                                      event.target.setVolume(100);
+                                    }
+                                    if (event.data === YT.PlayerState.ENDED && !completed) {
+                                      completed = true;
+                                      QuickWinBridge.onWatchTimeCompleted();
+                                    }
                                   },
                                   onError: function(event) {
                                     QuickWinBridge.onPlayerError(event.data);
