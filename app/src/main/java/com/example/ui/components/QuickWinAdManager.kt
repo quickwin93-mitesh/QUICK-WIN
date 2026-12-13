@@ -34,6 +34,15 @@ object QuickWinAdManager {
                 }
             }
             ad.adEventCallback = object : InterstitialAdEventCallback {
+                override fun onAdShowedFullScreenContent() {
+                    Log.i("QuickWinAds", "AdMob interstitial shown")
+                }
+                override fun onAdImpression() {
+                    Log.i("QuickWinAds", "AdMob interstitial impression")
+                }
+                override fun onAdClicked() {
+                    Log.i("QuickWinAds", "AdMob interstitial clicked")
+                }
                 override fun onAdDismissedFullScreenContent() {
                     finishOnce()
                 }
