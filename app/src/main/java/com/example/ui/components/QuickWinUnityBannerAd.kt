@@ -15,8 +15,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
 import com.example.QuickWinAdConfig
 import com.unity3d.ads.BannerAd
-import com.unity3d.ads.BannerLoadConfiguration
-import com.unity3d.ads.BannerLoadListener
+import com.unity3d.ads.BannerConfiguration
+import com.unity3d.ads.LoadListener
 import com.unity3d.ads.BannerShowListener
 import com.unity3d.ads.BannerSize
 import com.unity3d.ads.UnityAds
@@ -57,24 +57,26 @@ fun QuickWinUnityBannerAd(modifier: Modifier = Modifier) {
         val heightPx = (50 * density).toInt()
         val size = BannerSize(widthPx, heightPx)
         val showListener = object : BannerShowListener {
-            override fun onBannerShown(bannerAd: BannerAd) {
+            override fun onImpression(bannerAd: BannerAd) {
                 Log.i("QuickWinAds", "Unity banner shown")
             }
 
-            override fun onBannerClicked(bannerAd: BannerAd) {
+            override fun onClicked(bannerAd: BannerAd) {
                 Log.i("QuickWinAds", "Unity banner clicked")
             }
 
-            override fun onBannerFailedToShow(bannerAd: BannerAd, error: com.unity3d.ads.UnityAdsError) {
+            override fun onFailedToShow(bannerAd: BannerAd, error: com.unity3d.ads.UnityAdsError) {
                 Log.e("QuickWinAds", "Unity banner failed to show: ${error.message}")
             }
         }
-        val config = BannerLoadConfiguration.Builder(
+        val config = BannerConfiguration.Builder(
             QuickWinAdConfig.UNITY_BANNER_PLACEMENT,
-            size
-        ).withListener(showListener).build()
+            size,
+            showListener
+        ).build()
 
-        BannerAd.load(config, BannerLoadListener { bannerAd, error ->
+        BannerAd.load(config, object : LoadListener<BannerAd> {
+            override fun onAdLoaded(bannerAd: BannerAd?, error: com.unity3d.ads.UnityAdsError?) {
             if (bannerAd != null) {
                 val adView = bannerAd.view
                 if (adView != null) {
