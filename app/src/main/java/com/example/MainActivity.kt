@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
         UnityAds.initialize(
             applicationContext,
             QuickWinAdConfig.UNITY_GAME_ID,
-            false,
+            BuildConfig.DEBUG,
             object : IUnityAdsInitializationListener {
                 override fun onInitializationComplete() {
                     android.util.Log.i("QuickWinAds", "Unity Ads initialized")
