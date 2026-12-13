@@ -216,7 +216,7 @@ fun SequentialTaskScreen(
                 ) {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(14.dp),
-                        modifier = Modifier.padding(20.dp)
+                        modifier = Modifier.padding(14.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
