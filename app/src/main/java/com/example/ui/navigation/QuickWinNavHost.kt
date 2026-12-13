@@ -1,0 +1,261 @@
+package com.example.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.data.model.QuickWinConstants
+import com.example.ui.screens.ContactUsScreen
+import com.example.ui.screens.CustomerDetailsFormScreen
+import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.LoginScreen
+import com.example.ui.screens.RegistrationScreen
+import com.example.ui.screens.SequentialTaskScreen
+import com.example.ui.screens.SplashScreen
+import com.example.ui.screens.TermsAndConditionsScreen
+import com.example.ui.screens.TransactionHistoryScreen
+import com.example.ui.screens.WalletScreen
+import com.example.ui.screens.WithdrawalScreen
+import com.example.ui.state.QuickWinViewModel
+
+@Composable
+fun QuickWinNavHost(
+    navController: NavHostController = rememberNavController(),
+    viewModel: QuickWinViewModel = viewModel(factory = QuickWinViewModel.Factory),
+    startDestination: String = QuickWinRoutes.SPLASH
+) {
+    val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
+    val walletCoins by viewModel.walletCoins.collectAsStateWithLifecycle()
+    val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+    val completedCycles by viewModel.completedCycles.collectAsStateWithLifecycle()
+    val sampleDataLoaded by viewModel.sampleDataLoaded.collectAsStateWithLifecycle()
+    val selectedTaskAnswers by viewModel.selectedTaskAnswers.collectAsStateWithLifecycle()
+    val cycleFeedback by viewModel.cycleFeedback.collectAsStateWithLifecycle()
+    val withdrawalFeedback by viewModel.withdrawalFeedback.collectAsStateWithLifecycle()
+    val contactFeedback by viewModel.contactFeedback.collectAsStateWithLifecycle()
+
+    NavHost(
+        navController = navController,
+        startDestination = startDestination
+    ) {
+        composable(QuickWinRoutes.SPLASH) {
+            SplashScreen(
+                onSplashFinished = {
+                    navController.navigate(QuickWinRoutes.LOGIN) {
+                        popUpTo(QuickWinRoutes.SPLASH) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(QuickWinRoutes.LOGIN) {
+            LoginScreen(
+                onLoginSuccess = { mobile ->
+                    viewModel.loginUser(mobile) {
+                        navController.navigate(QuickWinRoutes.HOME) {
+                            popUpTo(QuickWinRoutes.LOGIN) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                onNavigateToRegister = {
+                    navController.navigate(QuickWinRoutes.REGISTER) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(QuickWinRoutes.REGISTER) {
+            RegistrationScreen(
+                onRegisterSuccess = { fullName, mobile, address, pinCode, upiMobile ->
+                    viewModel.registerUser(
+                        fullName = fullName,
+                        mobileNumber = mobile,
+                        address = address,
+                        pinCode = pinCode,
+                        upiMobileNumber = upiMobile
+                    ) {
+                        navController.navigate(QuickWinRoutes.HOME) {
+                            popUpTo(QuickWinRoutes.LOGIN) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                onNavigateToLogin = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(QuickWinRoutes.HOME) {
+            HomeScreen(
+                user = currentUser,
+                walletCoins = walletCoins,
+                completedCycles = completedCycles,
+                onStartTasksClick = {
+                    viewModel.resetTaskSession()
+                    navController.navigate(QuickWinRoutes.taskRoute(1))
+                },
+                onOpenWalletClick = {
+                    navController.navigate(QuickWinRoutes.WALLET)
+                },
+                onNavigateRoute = { route ->
+                    navController.navigate(route) {
+                        launchSingleTop = true
+                    }
+                },
+                onLogout = {
+                    viewModel.logout {
+                        navController.navigate(QuickWinRoutes.LOGIN) {
+                            popUpTo(QuickWinRoutes.HOME) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                }
+            )
+        }
+
+        composable(
+            route = QuickWinRoutes.TASK_PATTERN,
+            arguments = listOf(navArgument("stepNumber") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val stepNumber = (backStackEntry.arguments?.getInt("stepNumber") ?: 1)
+                .coerceIn(1, QuickWinConstants.TOTAL_TASKS)
+            val task = viewModel.tasks[stepNumber - 1]
+            SequentialTaskScreen(
+                task = task,
+                selectedOption = selectedTaskAnswers[stepNumber],
+                onSelectOption = { option ->
+                    viewModel.selectTaskOption(stepNumber, option)
+                },
+                onPreviousClick = {
+                    navController.popBackStack()
+                },
+                onNextClick = {
+                    if (stepNumber < QuickWinConstants.TOTAL_TASKS) {
+                        navController.navigate(QuickWinRoutes.taskRoute(stepNumber + 1))
+                    } else {
+                        navController.navigate(QuickWinRoutes.CUSTOMER_FORM)
+                    }
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(QuickWinRoutes.CUSTOMER_FORM) {
+            CustomerDetailsFormScreen(
+                user = currentUser,
+                feedback = cycleFeedback,
+                onSubmitForm = { submission ->
+                    viewModel.submitCustomerDetails(submission)
+                },
+                onDismissSuccessToHome = {
+                    viewModel.clearCycleFeedback()
+                    navController.navigate(QuickWinRoutes.HOME) {
+                        popUpTo(QuickWinRoutes.HOME) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onDismissSuccessToWallet = {
+                    viewModel.clearCycleFeedback()
+                    navController.navigate(QuickWinRoutes.WALLET) {
+                        popUpTo(QuickWinRoutes.HOME) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(QuickWinRoutes.WALLET) {
+            WalletScreen(
+                walletCoins = walletCoins,
+                completedCycles = completedCycles,
+                recentTransactions = transactions,
+                onWithdrawalClick = {
+                    navController.navigate(QuickWinRoutes.WITHDRAWAL)
+                },
+                onHistoryClick = {
+                    navController.navigate(QuickWinRoutes.TRANSACTION_HISTORY)
+                },
+                onResetDemoWallet = {
+                    viewModel.resetDemoWallet()
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(QuickWinRoutes.TRANSACTION_HISTORY) {
+            TransactionHistoryScreen(
+                transactions = transactions,
+                sampleDataLoaded = sampleDataLoaded,
+                onToggleSampleData = { enabled ->
+                    viewModel.toggleSampleTransactions(enabled)
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(QuickWinRoutes.WITHDRAWAL) {
+            WithdrawalScreen(
+                user = currentUser,
+                walletCoins = walletCoins,
+                feedback = withdrawalFeedback,
+                onSubmitWithdrawal = { amount, upi ->
+                    viewModel.submitWithdrawalRequest(amount, upi)
+                },
+                onClearFeedback = {
+                    viewModel.clearWithdrawalFeedback()
+                },
+                onNavigateToHistory = {
+                    navController.navigate(QuickWinRoutes.TRANSACTION_HISTORY) {
+                        launchSingleTop = true
+                    }
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(QuickWinRoutes.TERMS) {
+            TermsAndConditionsScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(QuickWinRoutes.CONTACT) {
+            ContactUsScreen(
+                user = currentUser,
+                feedback = contactFeedback,
+                onSubmitInquiry = { inquiry ->
+                    viewModel.submitContactInquiry(inquiry)
+                },
+                onClearFeedback = {
+                    viewModel.clearContactFeedback()
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+    }
+}

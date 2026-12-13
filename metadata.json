@@ -1,0 +1,6 @@
+{
+  "name": "Quick Win",
+  "description": "QUICK WIN - Dark navy and emerald green mobile UI prototype featuring onboarding, 7 sequential tasks, wallet & transaction history, withdrawal requests, bilingual terms, and support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
