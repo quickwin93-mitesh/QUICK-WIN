@@ -1,6 +1,9 @@
 name: QUICK WIN Android APK Build
 
 on:
+  push:
+    branches:
+      - stage-2-internet-gate
   workflow_dispatch:
 
 jobs:
