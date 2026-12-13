@@ -260,7 +260,7 @@ fun SequentialTaskScreen(
                                 onThirtyFiveSecondsCompleted = { videoCompleted = true }
                             )
                             Text(
-                                text = if (videoCompleted) "Video Status: Completed (full video played)" else "Video Status: In progress — play the full video",
+                                text = if (videoCompleted) "Video Status: Completed (35 seconds watched)" else "Video Status: In progress — keep the video playing",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (videoCompleted) EmeraldGlow else SlateLight
                             )
@@ -277,12 +277,12 @@ fun SequentialTaskScreen(
                         TaskRequirementStatus(
                             label = "Video Status",
                             complete = videoCompleted,
-                            waitingText = "Full video playback required"
+                            waitingText = "Watch at least 35 seconds of video playback"
                         )
                         TaskRequirementStatus(
                             label = "Next Task Status",
                             complete = videoCompleted,
-                            waitingText = "Unlocks after the full video ends"
+                            waitingText = "Unlocks after 35 seconds of active playback"
                         )
                     }
                 }
@@ -320,7 +320,7 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = "Play the full video to unlock the next step. Ads are optional.",
+                        text = "Keep the video playing for 35 seconds to unlock the next step.",
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
