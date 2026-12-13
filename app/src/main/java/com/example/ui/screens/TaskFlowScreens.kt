@@ -53,11 +53,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.net.Uri
 import com.example.data.model.CustomerDetailsSubmission
 import com.example.data.model.QuickWinConstants
 import com.example.data.model.TaskStep
@@ -89,6 +92,7 @@ fun SequentialTaskScreen(
     onNextClick: () -> Unit,
     onBackClick: () -> Unit
 ) {
+    val context = LocalContext.current
     val totalSteps = QuickWinConstants.TOTAL_TASKS
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
 
@@ -250,6 +254,41 @@ fun SequentialTaskScreen(
                             style = MaterialTheme.typography.titleMedium,
                             color = PureWhite
                         )
+
+                        if (task.youtubeVideoUrl.isNotBlank()) {
+                            Surface(
+                                color = NavySurface,
+                                shape = RoundedCornerShape(16.dp),
+                                border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.55f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.padding(14.dp)
+                                ) {
+                                    Text(
+                                        text = "Optional YouTube Video",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = PureWhite,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = "Watch this channel video if you wish. Viewing, liking, commenting or subscribing is not required to use QUICK WIN and does not unlock Coins.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = SlateLight
+                                    )
+                                    EmeraldPrimaryButton(
+                                        text = "Open Video ${task.stepNumber} on YouTube",
+                                        onClick = {
+                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(task.youtubeVideoUrl))
+                                            context.startActivity(intent)
+                                        },
+                                        icon = Icons.Rounded.TaskAlt,
+                                        testTag = "task_${task.stepNumber}_youtube_button"
+                                    )
+                                }
+                            }
+                        }
 
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             task.options.forEachIndexed { index, option ->
