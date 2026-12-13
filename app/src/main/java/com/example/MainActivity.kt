@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 object QuickWinAdConfig {
     const val ADMOB_APP_ID = "ca-app-pub-8949562296024873~8151803123"
     const val ADMOB_BANNER = "ca-app-pub-8949562296024873/5447562826"
+    const val ADMOB_BANNER_TEST = "/21775744923/example/adaptive-banner"
     const val ADMOB_INTERSTITIAL = "ca-app-pub-8949562296024873/9614038546"
     const val ADMOB_REWARDED_PRIMARY = "ca-app-pub-8949562296024873/7785292419"
     const val ADMOB_REWARDED_SECONDARY = "ca-app-pub-8949562296024873/2951447335"
