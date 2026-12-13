@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (hasResumedOnce && QuickWinAdConfig.admobInitialized) {
-            val appOpenId = if (BuildConfig.DEBUG) "/21775744923/example/app-open" else QuickWinAdConfig.ADMOB_APP_OPEN
+            val appOpenId = QuickWinAdConfig.ADMOB_APP_OPEN
             runCatching { AppOpenAdPreloader.pollAd(appOpenId) }.getOrNull()?.let { ad ->
                 ad.adEventCallback = object : AppOpenAdEventCallback {
                     override fun onAdShowedFullScreenContent() {
@@ -83,10 +83,10 @@ class MainActivity : ComponentActivity() {
                 ) {
                     QuickWinAdConfig.admobInitialized = true
                     android.util.Log.i("QuickWinAds", "AdMob initialization complete")
-                    val interstitialId = if (BuildConfig.DEBUG) "/21775744923/example/interstitial" else QuickWinAdConfig.ADMOB_INTERSTITIAL
-                    val appOpenId = if (BuildConfig.DEBUG) "/21775744923/example/app-open" else QuickWinAdConfig.ADMOB_APP_OPEN
-                    val rewardedId1 = if (BuildConfig.DEBUG) "/21775744923/example/rewarded" else QuickWinAdConfig.ADMOB_REWARDED_PRIMARY
-                    val rewardedId2 = if (BuildConfig.DEBUG) "/21775744923/example/rewarded" else QuickWinAdConfig.ADMOB_REWARDED_SECONDARY
+                    val interstitialId = QuickWinAdConfig.ADMOB_INTERSTITIAL
+                    val appOpenId = QuickWinAdConfig.ADMOB_APP_OPEN
+                    val rewardedId1 = QuickWinAdConfig.ADMOB_REWARDED_PRIMARY
+                    val rewardedId2 = QuickWinAdConfig.ADMOB_REWARDED_SECONDARY
                     InterstitialAdPreloader.start(interstitialId, PreloadConfiguration(AdRequest.Builder(interstitialId).build()))
                     AppOpenAdPreloader.start(appOpenId, PreloadConfiguration(AdRequest.Builder(appOpenId).build()))
                     RewardedAdPreloader.start(rewardedId1, PreloadConfiguration(AdRequest.Builder(rewardedId1).build()))
@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
         UnityAds.initialize(
             applicationContext,
             QuickWinAdConfig.UNITY_GAME_ID,
-            BuildConfig.DEBUG,
+            false,
             object : IUnityAdsInitializationListener {
                 override fun onInitializationComplete() {
                     android.util.Log.i("QuickWinAds", "Unity Ads initialized")
