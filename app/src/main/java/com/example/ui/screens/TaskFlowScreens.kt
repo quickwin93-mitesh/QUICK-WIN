@@ -692,7 +692,6 @@ private fun QuickWinYouTubePlayer(
                     settings.useWideViewPort = true
                     settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                     setBackgroundColor(android.graphics.Color.BLACK)
-                    setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
                     android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                     webChromeClient = WebChromeClient()
                     webViewClient = object : WebViewClient() {
@@ -749,27 +748,28 @@ private fun QuickWinYouTubePlayer(
                                 width: '100%',
                                 height: '100%',
                                 videoId: '$videoId',
+                                host: 'https://www.youtube.com',
                                 playerVars: {
                                   playsinline: 1,
                                   controls: 1,
                                   rel: 0,
                                   enablejsapi: 1,
-                                  origin: 'https://quickwin.app',
+                                  origin: window.location.origin,
                                   autoplay: 0,
+                                  mute: 0,
                                   fs: 1,
-                                  iv_load_policy: 3
+                                  iv_load_policy: 3,
+                                  widget_referrer: 'https://quickwin.app/'
                                 },
                                 events: {
                                   onReady: function(event) {
-                                    // Keep audio enabled; playback still requires the user's tap.
-                                    event.target.unMute();
-                                    event.target.setVolume(100);
+                                    // Preserve native player audio controls and user-initiated playback.
+                                    var frame = event.target.getIframe();
+                                    frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+                                    frame.setAttribute('allowfullscreen', 'true');
                                   },
                                   onStateChange: function(event) {
                                     if (event.data === YT.PlayerState.PLAYING) {
-                                      event.target.unMute();
-                                      event.target.setVolume(100);
-                                    }
                                     if (event.data === YT.PlayerState.ENDED && !completed) {
                                       completed = true;
                                       QuickWinBridge.onWatchTimeCompleted();
