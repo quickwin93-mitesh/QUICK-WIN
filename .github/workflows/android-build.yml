@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - stage-2-internet-gate
+      - stage-3-continuous-internet-lock
   workflow_dispatch:
 
 jobs:
