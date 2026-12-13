@@ -16,6 +16,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,39 +26,72 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
 
+/**
+ * App-wide online-only lock.
+ *
+ * The actual navigation graph is only composed while Android reports a validated
+ * internet connection. Network callbacks, lifecycle resume events and a short
+ * foreground recheck loop all update the same gate, so a previously logged-in
+ * user cannot keep using screens after the connection is lost.
+ */
 @Composable
 fun InternetConnectionGate(content: @Composable () -> Unit) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var isConnected by remember { mutableStateOf(hasValidatedInternet(context)) }
 
-    DisposableEffect(context) {
+    fun refreshConnection() {
+        isConnected = hasValidatedInternet(context)
+    }
+
+    DisposableEffect(context, lifecycleOwner) {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val mainHandler = Handler(Looper.getMainLooper())
 
         val callback = object : ConnectivityManager.NetworkCallback() {
-            private fun refreshConnection() {
-                mainHandler.post {
-                    isConnected = hasValidatedInternet(context)
-                }
+            private fun refreshOnMainThread() {
+                mainHandler.post { refreshConnection() }
             }
 
-            override fun onAvailable(network: Network) = refreshConnection()
-            override fun onLost(network: Network) = refreshConnection()
+            override fun onAvailable(network: Network) = refreshOnMainThread()
+            override fun onLost(network: Network) = refreshOnMainThread()
+            override fun onUnavailable() = refreshOnMainThread()
             override fun onCapabilitiesChanged(
                 network: Network,
                 networkCapabilities: NetworkCapabilities
-            ) = refreshConnection()
+            ) = refreshOnMainThread()
+        }
+
+        val lifecycleObserver = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_RESUME) {
+                refreshConnection()
+            }
         }
 
         connectivityManager.registerDefaultNetworkCallback(callback)
-        isConnected = hasValidatedInternet(context)
+        lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
+        refreshConnection()
 
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
             runCatching {
                 connectivityManager.unregisterNetworkCallback(callback)
             }
+        }
+    }
+
+    // Network callbacks are primary; this foreground recheck is a safety net for
+    // devices that delay or occasionally miss a connectivity callback.
+    LaunchedEffect(context) {
+        while (true) {
+            refreshConnection()
+            delay(1_000)
         }
     }
 
@@ -81,7 +115,7 @@ fun InternetConnectionGate(content: @Composable () -> Unit) {
                     textAlign = TextAlign.Center
                 )
                 Button(
-                    onClick = { isConnected = hasValidatedInternet(context) },
+                    onClick = { refreshConnection() },
                     modifier = Modifier.padding(top = 20.dp)
                 ) {
                     Text("Retry")
