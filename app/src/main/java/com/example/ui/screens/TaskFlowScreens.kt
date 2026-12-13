@@ -59,6 +59,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.webkit.JavascriptInterface
@@ -75,6 +77,7 @@ import com.example.ui.components.EmeraldPrimaryButton
 import com.example.ui.components.NavySecondaryButton
 import com.example.ui.components.NavyTextField
 import com.example.ui.components.QuickWinBackTopBar
+import com.example.ui.components.QuickWinBannerAd
 import com.example.ui.state.UiActionFeedback
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldGlow
@@ -203,10 +206,6 @@ fun SequentialTaskScreen(
                     }
                 }
 
-                DemoPrototypeBanner(
-                    text = "Demo Task ${task.stepNumber}: Interactive UI step only — no real ads or payments."
-                )
-
                 // Task Content Card
                 Surface(
                     color = NavyCard,
@@ -248,18 +247,6 @@ fun SequentialTaskScreen(
                             color = PureWhite
                         )
 
-                        Text(
-                            text = task.description,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = SlateLight
-                        )
-
-                        Text(
-                            text = task.actionPrompt,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = PureWhite
-                        )
-
                         if (task.youtubeVideoUrl.isNotBlank()) {
                             Text(
                                 text = "Watch this video inside QUICK WIN",
@@ -283,6 +270,8 @@ fun SequentialTaskScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = SlateMuted
                         )
+                        QuickWinBannerAd(modifier = Modifier.padding(top = 8.dp))
+
                         TaskRequirementStatus(
                             label = "Video Status",
                             complete = videoCompleted,
@@ -667,10 +656,12 @@ private fun QuickWinYouTubePlayer(
         .find(videoUrl)?.groupValues?.getOrNull(1)
         ?: videoUrl.substringAfterLast('/').substringBefore('?').take(11)
 
+    val context = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     AndroidView(
         modifier = Modifier
             .fillMaxWidth()
-            .height(240.dp)
+            .height(280.dp)
             .clip(RoundedCornerShape(14.dp)),
         factory = { context ->
             WebView(context).apply {
@@ -760,4 +751,22 @@ private fun QuickWinYouTubePlayer(
         },
         update = { }
     )
+    TextButton(
+        onClick = {
+            runCatching {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(videoUrl)))
+            }.onFailure {
+                android.util.Log.e("QuickWinVideo", "Unable to open YouTube link", it)
+            }
+        },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = "OPEN VIDEO ON YOUTUBE",
+            color = EmeraldGlow,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+    }
+    }
 }
