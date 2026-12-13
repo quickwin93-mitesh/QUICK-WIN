@@ -769,7 +769,6 @@ private fun QuickWinYouTubePlayer(
                                     frame.setAttribute('allowfullscreen', 'true');
                                   },
                                   onStateChange: function(event) {
-                                    if (event.data === YT.PlayerState.PLAYING) {
                                     if (event.data === YT.PlayerState.ENDED && !completed) {
                                       completed = true;
                                       QuickWinBridge.onWatchTimeCompleted();
