@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.example.BuildConfig
 import com.example.QuickWinAdConfig
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
@@ -54,7 +53,7 @@ fun QuickWinBannerAd(modifier: Modifier = Modifier) {
                     Log.e("QuickWinAds", "AdMob initialization did not complete within 30 seconds")
                 } else {
                     Log.i("QuickWinAds", "Requesting AdMob banner: ${QuickWinAdConfig.ADMOB_BANNER}, width=${widthDp}dp")
-                    val adUnitId = if (BuildConfig.DEBUG) QuickWinAdConfig.ADMOB_BANNER_TEST else QuickWinAdConfig.ADMOB_BANNER
+                    val adUnitId = QuickWinAdConfig.ADMOB_BANNER
                     val request = BannerAdRequest.Builder(adUnitId, adSize).build()
                     adView.loadAd(request, object : AdLoadCallback<BannerAd> {
                         override fun onAdLoaded(ad: BannerAd) {
