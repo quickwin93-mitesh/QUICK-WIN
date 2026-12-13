@@ -78,6 +78,7 @@ import com.example.ui.components.NavySecondaryButton
 import com.example.ui.components.NavyTextField
 import com.example.ui.components.QuickWinBackTopBar
 import com.example.ui.components.QuickWinBannerAd
+import com.example.ui.components.QuickWinUnityBannerAd
 import com.example.ui.state.UiActionFeedback
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldGlow
@@ -271,6 +272,7 @@ fun SequentialTaskScreen(
                             color = SlateMuted
                         )
                         QuickWinBannerAd(modifier = Modifier.padding(top = 8.dp))
+                        QuickWinUnityBannerAd(modifier = Modifier.padding(top = 4.dp))
 
                         TaskRequirementStatus(
                             label = "Video Status",
@@ -661,7 +663,7 @@ private fun QuickWinYouTubePlayer(
     AndroidView(
         modifier = Modifier
             .fillMaxWidth()
-            .height(280.dp)
+            .height(420.dp)
             .clip(RoundedCornerShape(14.dp)),
         factory = { context ->
             WebView(context).apply {
@@ -686,7 +688,7 @@ private fun QuickWinYouTubePlayer(
                 }
                 addJavascriptInterface(object {
                     @JavascriptInterface
-                    fun onVideoEnded() {
+                    fun onWatchTimeCompleted() {
                         Handler(Looper.getMainLooper()).post {
                             onThirtyFiveSecondsCompleted()
                         }
@@ -713,6 +715,18 @@ private fun QuickWinYouTubePlayer(
                       <div id="player"></div>
                       <script>
                         var player;
+                        var watchedSeconds = 0;
+                        var unlocked = false;
+                        var wasPlaying = false;
+                        setInterval(function() {
+                          if (wasPlaying && !unlocked) {
+                            watchedSeconds += 0.25;
+                            if (watchedSeconds >= 35) {
+                              unlocked = true;
+                              QuickWinBridge.onWatchTimeCompleted();
+                            }
+                          }
+                        }, 250);
                         var tag = document.createElement('script');
                         tag.src = 'https://www.youtube.com/iframe_api';
                         document.head.appendChild(tag);
@@ -727,14 +741,12 @@ private fun QuickWinYouTubePlayer(
                               controls: 1,
                               rel: 0,
                               enablejsapi: 1,
-                              origin: 'https://www.youtube.com'
+                              origin: 'https://www.youtube-nocookie.com'
                             },
                             events: {
                               onStateChange: function(event) {
                                 // Unlock only when YouTube reports the entire video has ended.
-                                if (event.data === YT.PlayerState.ENDED) {
-                                  QuickWinBridge.onVideoEnded();
-                                }
+                                wasPlaying = (event.data === YT.PlayerState.PLAYING);
                               },
                               onError: function(event) {
                                 QuickWinBridge.onPlayerError(event.data);
