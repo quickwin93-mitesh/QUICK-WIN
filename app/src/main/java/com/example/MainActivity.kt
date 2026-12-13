@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.example.ui.components.InternetConnectionGate
 import com.example.ui.navigation.QuickWinNavHost
 import com.example.ui.theme.QuickWinTheme
 
@@ -18,7 +19,9 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             QuickWinTheme {
-                QuickWinNavHost()
+                InternetConnectionGate {
+                    QuickWinNavHost()
+                }
             }
         }
     }
