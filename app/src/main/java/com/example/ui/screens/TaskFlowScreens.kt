@@ -272,7 +272,7 @@ fun SequentialTaskScreen(
                                 onThirtyFiveSecondsCompleted = { videoCompleted = true }
                             )
                             Text(
-                                text = if (videoCompleted) "Video Status: Completed (35/35 seconds)" else "Video Status: In progress — 35 seconds of playback required",
+                                text = if (videoCompleted) "Video Status: Completed (full video played)" else "Video Status: In progress — play the full video",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (videoCompleted) EmeraldGlow else SlateLight
                             )
@@ -286,12 +286,12 @@ fun SequentialTaskScreen(
                         TaskRequirementStatus(
                             label = "Video Status",
                             complete = videoCompleted,
-                            waitingText = "35 seconds of video playback required"
+                            waitingText = "Full video playback required"
                         )
                         TaskRequirementStatus(
                             label = "Next Task Status",
                             complete = videoCompleted,
-                            waitingText = "Unlocks after 35 seconds of video playback"
+                            waitingText = "Unlocks after the full video ends"
                         )
                     }
                 }
@@ -329,7 +329,7 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = "Watch 35 seconds of the video to unlock the next step. Ads are optional.",
+                        text = "Play the full video to unlock the next step. Ads are optional.",
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
@@ -662,11 +662,15 @@ private fun QuickWinYouTubePlayer(
     videoUrl: String,
     onThirtyFiveSecondsCompleted: () -> Unit
 ) {
-    val videoId = videoUrl.substringAfterLast('/').substringBefore('?')
+    // Supports both regular YouTube links and /shorts/{videoId} links.
+    val videoId = Regex("""(?:youtu\.be/|youtube\.com/(?:shorts/|embed/|watch\?v=))([A-Za-z0-9_-]{11})""")
+        .find(videoUrl)?.groupValues?.getOrNull(1)
+        ?: videoUrl.substringAfterLast('/').substringBefore('?').take(11)
+
     AndroidView(
         modifier = Modifier
             .fillMaxWidth()
-            .height(220.dp)
+            .height(240.dp)
             .clip(RoundedCornerShape(14.dp)),
         factory = { context ->
             WebView(context).apply {
@@ -684,44 +688,74 @@ private fun QuickWinYouTubePlayer(
                         request: android.webkit.WebResourceRequest,
                         error: android.webkit.WebResourceError
                     ) {
-                        android.util.Log.e("QuickWinVideo", "YouTube load error: " + error.description)
+                        if (request.isForMainFrame) {
+                            android.util.Log.e("QuickWinVideo", "YouTube main-frame load error: ${error.description}")
+                        }
                     }
                 }
                 addJavascriptInterface(object {
                     @JavascriptInterface
-                    fun onProgress(seconds: Int) {
-                        if (seconds >= 35) {
-                            Handler(Looper.getMainLooper()).post {
-                                onThirtyFiveSecondsCompleted()
-                            }
+                    fun onVideoEnded() {
+                        Handler(Looper.getMainLooper()).post {
+                            onThirtyFiveSecondsCompleted()
                         }
                     }
+
+                    @JavascriptInterface
+                    fun onPlayerError(code: Int) {
+                        android.util.Log.e("QuickWinVideo", "YouTube player error code: $code")
+                    }
                 }, "QuickWinBridge")
+
                 val html = """
-                    <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <style>html,body,#player{margin:0;width:100%;height:100%;background:#071426;overflow:hidden}</style>
-                    </head><body><div id="player"></div>
-                    <script>
-                    var player, watched=0, lastTime=0, lastState=-1, finished=false;
-                    var tag=document.createElement('script'); tag.src='https://www.youtube.com/iframe_api';
-                    document.head.appendChild(tag);
-                    function onYouTubeIframeAPIReady(){
-                      player=new YT.Player('player',{height:'100%',width:'100%',videoId:'$videoId',
-                        playerVars:{playsinline:1,rel:0},
-                        events:{onReady:function(){setInterval(track,500);},
-                        onStateChange:function(e){lastState=e.data;} }});
-                    }
-                    function track(){
-                      if(!player || finished || lastState!==1) return;
-                      var now=player.getCurrentTime();
-                      var delta=now-lastTime;
-                      if(delta>0 && delta<=1.5) watched+=delta;
-                      lastTime=now;
-                      if(watched>=35){finished=true;QuickWinBridge.onProgress(35);}
-                    }
-                    </script></body></html>
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                      <meta name="referrer" content="strict-origin-when-cross-origin">
+                      <style>
+                        html,body,#player { margin:0; padding:0; width:100%; height:100%;
+                          background:#071426; overflow:hidden; }
+                      </style>
+                    </head>
+                    <body>
+                      <div id="player"></div>
+                      <script>
+                        var player;
+                        var tag = document.createElement('script');
+                        tag.src = 'https://www.youtube.com/iframe_api';
+                        document.head.appendChild(tag);
+
+                        function onYouTubeIframeAPIReady() {
+                          player = new YT.Player('player', {
+                            width: '100%',
+                            height: '100%',
+                            videoId: '$videoId',
+                            playerVars: {
+                              playsinline: 1,
+                              controls: 1,
+                              rel: 0,
+                              enablejsapi: 1,
+                              origin: 'https://www.youtube.com'
+                            },
+                            events: {
+                              onStateChange: function(event) {
+                                // Unlock only when YouTube reports the entire video has ended.
+                                if (event.data === YT.PlayerState.ENDED) {
+                                  QuickWinBridge.onVideoEnded();
+                                }
+                              },
+                              onError: function(event) {
+                                QuickWinBridge.onPlayerError(event.data);
+                              }
+                            }
+                          });
+                        }
+                      </script>
+                    </body>
+                    </html>
                 """.trimIndent()
-                loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null)
+                loadDataWithBaseURL("https://www.youtube.com/", html, "text/html", "UTF-8", null)
             }
         },
         update = { }
