@@ -11,6 +11,11 @@ import com.example.ui.navigation.QuickWinNavHost
 import com.example.ui.theme.QuickWinTheme
 import com.google.android.libraries.ads.mobile.sdk.MobileAds
 import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.PreloadConfiguration
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdPreloader
+import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAdPreloader
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdPreloader
 import com.unity3d.ads.IUnityAdsInitializationListener
 import com.unity3d.ads.UnityAds
 import kotlinx.coroutines.CoroutineScope
@@ -46,6 +51,14 @@ class MainActivity : ComponentActivity() {
                 ) {
                     QuickWinAdConfig.admobInitialized = true
                     android.util.Log.i("QuickWinAds", "AdMob initialization complete")
+                    val interstitialId = if (BuildConfig.DEBUG) "/21775744923/example/interstitial" else QuickWinAdConfig.ADMOB_INTERSTITIAL
+                    val appOpenId = if (BuildConfig.DEBUG) "/21775744923/example/app-open" else QuickWinAdConfig.ADMOB_APP_OPEN
+                    val rewardedId1 = if (BuildConfig.DEBUG) "/21775744923/example/rewarded" else QuickWinAdConfig.ADMOB_REWARDED_PRIMARY
+                    val rewardedId2 = if (BuildConfig.DEBUG) "/21775744923/example/rewarded" else QuickWinAdConfig.ADMOB_REWARDED_SECONDARY
+                    InterstitialAdPreloader.start(interstitialId, PreloadConfiguration(AdRequest.Builder(interstitialId).build()))
+                    AppOpenAdPreloader.start(appOpenId, PreloadConfiguration(AdRequest.Builder(appOpenId).build()))
+                    RewardedAdPreloader.start(rewardedId1, PreloadConfiguration(AdRequest.Builder(rewardedId1).build()))
+                    RewardedAdPreloader.start(rewardedId2, PreloadConfiguration(AdRequest.Builder(rewardedId2).build()))
                 }
             }
         }
