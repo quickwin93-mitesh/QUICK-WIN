@@ -98,7 +98,6 @@ fun SequentialTaskScreen(
     onBackClick: () -> Unit
 ) {
     var videoCompleted by rememberSaveable(task.stepNumber) { mutableStateOf(false) }
-    val adCompleted = false // Live ad callbacks are not integrated in this demo build.
     val totalSteps = QuickWinConstants.TOTAL_TASKS
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
 
@@ -291,8 +290,8 @@ fun SequentialTaskScreen(
                         )
                         TaskRequirementStatus(
                             label = "Next Task Status",
-                            complete = adCompleted && videoCompleted,
-                            waitingText = "Unlocks when Ad and Video are both complete"
+                            complete = videoCompleted,
+                            waitingText = "Unlocks after 35 seconds of video playback"
                         )
                     }
                 }
@@ -321,7 +320,7 @@ fun SequentialTaskScreen(
                                 "Continue to Form"
                             },
                             onClick = onNextClick,
-                            enabled = adCompleted && videoCompleted,
+                            enabled = videoCompleted,
                             icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             testTag = "task_next_button"
                         )
@@ -330,7 +329,7 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = "Complete the ad and 35-second video requirements to unlock the next step.",
+                        text = "Watch 35 seconds of the video to unlock the next step. Ads are optional.",
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
@@ -673,9 +672,21 @@ private fun QuickWinYouTubePlayer(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                settings.mediaPlaybackRequiresUserGesture = true
+                settings.mediaPlaybackRequiresUserGesture = false
+                settings.javaScriptCanOpenWindowsAutomatically = true
+                settings.databaseEnabled = true
+                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                 webChromeClient = WebChromeClient()
-                webViewClient = WebViewClient()
+                webViewClient = object : WebViewClient() {
+                    override fun onReceivedError(
+                        view: WebView,
+                        request: android.webkit.WebResourceRequest,
+                        error: android.webkit.WebResourceError
+                    ) {
+                        android.util.Log.e("QuickWinVideo", "YouTube load error: " + error.description)
+                    }
+                }
                 addJavascriptInterface(object {
                     @JavascriptInterface
                     fun onProgress(seconds: Int) {
