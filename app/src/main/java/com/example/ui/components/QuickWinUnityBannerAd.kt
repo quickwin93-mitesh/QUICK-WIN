@@ -53,7 +53,7 @@ fun QuickWinUnityBannerAd(modifier: Modifier = Modifier) {
         }
 
         val density = context.resources.displayMetrics.density
-        val widthPx = context.resources.displayMetrics.widthPixels
+        val widthPx = (context.resources.displayMetrics.widthPixels - (76 * density).toInt()).coerceAtLeast((300 * density).toInt())
         val heightPx = (50 * density).toInt()
         val size = BannerSize(widthPx, heightPx)
         val showListener = object : BannerShowListener {
