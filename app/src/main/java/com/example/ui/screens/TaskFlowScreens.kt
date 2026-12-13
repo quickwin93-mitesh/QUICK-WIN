@@ -278,10 +278,10 @@ fun SequentialTaskScreen(
                             )
                         }
 
-                        TaskRequirementStatus(
-                            label = "Ad Status",
-                            complete = adCompleted,
-                            waitingText = "Waiting for a real ad to be served"
+                        Text(
+                            text = "Ads are optional and do not control task completion.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SlateMuted
                         )
                         TaskRequirementStatus(
                             label = "Video Status",
