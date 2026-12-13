@@ -13,7 +13,6 @@ import com.google.android.libraries.ads.mobile.sdk.MobileAds
 import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
 import com.unity3d.ads.IUnityAdsInitializationListener
 import com.unity3d.ads.UnityAds
-import com.unity3d.ads.UnityAdsInitializationError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -58,7 +57,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 override fun onInitializationFailed(
-                    error: UnityAdsInitializationError,
+                    error: UnityAds.UnityAdsInitializationError,
                     message: String
                 ) {
                     android.util.Log.e("QuickWinAds", "Unity Ads initialization failed: $error - $message")
