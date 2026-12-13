@@ -29,6 +29,7 @@ object QuickWinAdConfig {
     const val UNITY_BANNER_PLACEMENT = "BP_Banner_Android"
     const val UNITY_INTERSTITIAL_PLACEMENT = "BP_Interstitial_Android"
     const val UNITY_REWARDED_PLACEMENT = "BP_Rewarded_Android"
+    @Volatile var admobInitialized: Boolean = false
 }
 
 class MainActivity : ComponentActivity() {
@@ -41,7 +42,10 @@ class MainActivity : ComponentActivity() {
                 MobileAds.initialize(
                     applicationContext,
                     InitializationConfig.Builder(QuickWinAdConfig.ADMOB_APP_ID).build()
-                )
+                ) {
+                    QuickWinAdConfig.admobInitialized = true
+                    android.util.Log.i("QuickWinAds", "AdMob initialization complete")
+                }
             }
         }
 
