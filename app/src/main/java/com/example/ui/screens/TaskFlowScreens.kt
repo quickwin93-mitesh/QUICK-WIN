@@ -77,8 +77,6 @@ import com.example.ui.components.EmeraldPrimaryButton
 import com.example.ui.components.NavySecondaryButton
 import com.example.ui.components.NavyTextField
 import com.example.ui.components.QuickWinBackTopBar
-import com.example.ui.components.QuickWinBannerAd
-import com.example.ui.components.QuickWinUnityBannerAd
 import com.example.ui.state.UiActionFeedback
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldGlow
@@ -271,8 +269,6 @@ fun SequentialTaskScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = SlateMuted
                         )
-                        QuickWinBannerAd(modifier = Modifier.padding(top = 8.dp))
-                        QuickWinUnityBannerAd(modifier = Modifier.padding(top = 4.dp))
 
                         TaskRequirementStatus(
                             label = "Video Status",
@@ -663,7 +659,7 @@ private fun QuickWinYouTubePlayer(
     AndroidView(
         modifier = Modifier
             .fillMaxWidth()
-            .height(420.dp)
+            .height(480.dp)
             .clip(RoundedCornerShape(14.dp)),
         factory = { context ->
             WebView(context).apply {
@@ -672,6 +668,8 @@ private fun QuickWinYouTubePlayer(
                 settings.mediaPlaybackRequiresUserGesture = false
                 settings.javaScriptCanOpenWindowsAutomatically = true
                 settings.databaseEnabled = true
+                settings.setSupportMultipleWindows(false)
+                setBackgroundColor(android.graphics.Color.BLACK)
                 settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                 android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                 webChromeClient = WebChromeClient()
@@ -741,9 +739,10 @@ private fun QuickWinYouTubePlayer(
                               controls: 1,
                               rel: 0,
                               enablejsapi: 1,
-                              origin: 'https://www.youtube.com'
+                              origin: 'https://quickwin.app'
                             },
                             events: {
+                              onReady: function(event) { event.target.playVideo(); },
                               onStateChange: function(event) {
                                 // Count only active playback time; pausing the video pauses this timer.
                                 wasPlaying = (event.data === YT.PlayerState.PLAYING);
@@ -758,7 +757,7 @@ private fun QuickWinYouTubePlayer(
                     </body>
                     </html>
                 """.trimIndent()
-                loadDataWithBaseURL("https://www.youtube.com/", html, "text/html", "UTF-8", null)
+                loadDataWithBaseURL("https://quickwin.app/", html, "text/html", "UTF-8", null)
             }
         },
         update = { }
