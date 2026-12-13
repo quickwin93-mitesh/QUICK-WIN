@@ -6,6 +6,7 @@ on:
       - stage-2-internet-gate
       - stage-3-continuous-internet-lock
       - stage-4-youtube-video-links
+      - stage-5-in-app-video-status
   workflow_dispatch:
 
 jobs:
