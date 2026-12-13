@@ -1,4 +1,3 @@
-
 name: QUICK WIN Android APK Build
 
 on:
@@ -12,18 +11,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Extract Android project
-        run: |
-          unzip -q quick-win.zip -d extracted
-          WRAPPER=$(find extracted -type f -name gradlew | head -n 1)
-          if [ -z "$WRAPPER" ]; then
-            echo "Gradle wrapper not found"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$WRAPPER")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          chmod +x "$WRAPPER"
-
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
@@ -36,7 +23,7 @@ jobs:
       - name: Generate temporary debug keystore
         run: |
           keytool -genkeypair -v \
-            -keystore "$PROJECT_DIR/debug.keystore" \
+            -keystore debug.keystore \
             -storepass android \
             -alias androiddebugkey \
             -keypass android \
@@ -45,14 +32,14 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Build APK
+      - name: Build APK from current repository source
         run: |
-          cd "$PROJECT_DIR"
+          chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: QUICK-WIN-APK
-          path: extracted/**/app/build/outputs/apk/debug/*.apk
-          
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
