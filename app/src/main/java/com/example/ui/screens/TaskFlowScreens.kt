@@ -746,6 +746,10 @@ private fun QuickWinYouTubePlayer(
                               onStateChange: function(event) {
                                 // Count only active playback time; pausing the video pauses this timer.
                                 wasPlaying = (event.data === YT.PlayerState.PLAYING);
+                                if (event.data === YT.PlayerState.ENDED && !unlocked) {
+                                  player.seekTo(0, true);
+                                  player.playVideo();
+                                }
                               },
                               onError: function(event) {
                                 QuickWinBridge.onPlayerError(event.data);
