@@ -658,131 +658,134 @@ private fun QuickWinYouTubePlayer(
     videoUrl: String,
     onThirtyFiveSecondsCompleted: () -> Unit
 ) {
-    // Supports both regular YouTube links and /shorts/{videoId} links.
-    val videoId = Regex("""(?:youtu\.be/|youtube\.com/(?:shorts/|embed/|watch\?v=))([A-Za-z0-9_-]{11})""")
-        .find(videoUrl)?.groupValues?.getOrNull(1)
-        ?: videoUrl.substringAfterLast('/').substringBefore('?').take(11)
+    // Extract the official YouTube video ID from Shorts, watch, embed and youtu.be URLs.
+    val parsed = runCatching { Uri.parse(videoUrl) }.getOrNull()
+    val videoId = (
+        parsed?.getQueryParameter("v")
+            ?: parsed?.pathSegments?.let { segments ->
+                val marker = segments.indexOfFirst { it == "shorts" || it == "embed" || it == "live" }
+                when {
+                    marker >= 0 && marker + 1 < segments.size -> segments[marker + 1]
+                    parsed.host?.contains("youtu.be", ignoreCase = true) == true -> segments.lastOrNull()
+                    else -> null
+                }
+            }
+            ?: videoUrl.substringAfterLast('/').substringBefore('?')
+        ).orEmpty().take(11)
 
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    AndroidView(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(560.dp)
-            .clip(RoundedCornerShape(14.dp)),
-        factory = { context ->
-            WebView(context).apply {
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.mediaPlaybackRequiresUserGesture = false
-                settings.javaScriptCanOpenWindowsAutomatically = true
-                settings.databaseEnabled = true
-                settings.setSupportMultipleWindows(false)
-                setBackgroundColor(android.graphics.Color.BLACK)
-                setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
-                settings.loadWithOverviewMode = true
-                settings.useWideViewPort = true
-                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                webChromeClient = WebChromeClient()
-                webViewClient = object : WebViewClient() {
-                    override fun onReceivedError(
-                        view: WebView,
-                        request: android.webkit.WebResourceRequest,
-                        error: android.webkit.WebResourceError
-                    ) {
-                        if (request.isForMainFrame) {
-                            android.util.Log.e("QuickWinVideo", "YouTube main-frame load error: ${error.description}")
-                        }
-                    }
-                }
-                addJavascriptInterface(object {
-                    @JavascriptInterface
-                    fun onWatchTimeCompleted() {
-                        Handler(Looper.getMainLooper()).post {
-                            onThirtyFiveSecondsCompleted()
-                        }
-                    }
-
-                    @JavascriptInterface
-                    fun onPlayerError(code: Int) {
-                        android.util.Log.e("QuickWinVideo", "YouTube player error code: $code")
-                    }
-                }, "QuickWinBridge")
-
-                val html = """
-                    <!DOCTYPE html>
-                    <html>
-                    <head>
-                      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                      <meta name="referrer" content="strict-origin-when-cross-origin">
-                      <style>
-                        html,body { margin:0; padding:0; width:100%; height:100%;
-                          background:#000; overflow:hidden; }
-                        #player { position:absolute; inset:0; width:100%; height:100%;
-                          background:#000; }
-                        #player iframe { position:absolute; inset:0; width:100% !important;
-                          height:100% !important; border:0; }
-                      </style>
-                    </head>
-                    <body>
-                      <div id="player"></div>
-                      <script>
-                        var player;
-                        var watchedSeconds = 0;
-                        var unlocked = false;
-                        var wasPlaying = false;
-                        setInterval(function() {
-                          if (wasPlaying && !unlocked) {
-                            watchedSeconds += 0.25;
-                            if (watchedSeconds >= 35) {
-                              unlocked = true;
-                              QuickWinBridge.onWatchTimeCompleted();
+        AndroidView(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(640.dp)
+                .clip(RoundedCornerShape(14.dp)),
+            factory = { viewContext ->
+                WebView(viewContext).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.mediaPlaybackRequiresUserGesture = true
+                    settings.javaScriptCanOpenWindowsAutomatically = false
+                    settings.databaseEnabled = true
+                    settings.setSupportMultipleWindows(false)
+                    settings.loadWithOverviewMode = false
+                    settings.useWideViewPort = true
+                    settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    setBackgroundColor(android.graphics.Color.BLACK)
+                    setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+                    android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                    webChromeClient = WebChromeClient()
+                    webViewClient = object : WebViewClient() {
+                        override fun onReceivedError(
+                            view: WebView,
+                            request: android.webkit.WebResourceRequest,
+                            error: android.webkit.WebResourceError
+                        ) {
+                            if (request.isForMainFrame) {
+                                android.util.Log.e("QuickWinVideo", "YouTube load error: ${error.description}")
                             }
-                          }
-                        }, 250);
-                        var tag = document.createElement('script');
-                        tag.src = 'https://www.youtube.com/iframe_api';
-                        document.head.appendChild(tag);
+                        }
+                    }
+                    addJavascriptInterface(object {
+                        @JavascriptInterface
+                        fun onWatchTimeCompleted() {
+                            Handler(Looper.getMainLooper()).post {
+                                onThirtyFiveSecondsCompleted()
+                            }
+                        }
 
-                        function onYouTubeIframeAPIReady() {
-                          player = new YT.Player('player', {
-                            width: '100%',
-                            height: '100%',
-                            videoId: '$videoId',
-                            playerVars: {
-                              playsinline: 1,
-                              controls: 1,
-                              rel: 0,
-                              enablejsapi: 1,
-                              origin: 'https://quickwin.app',
-                              autoplay: 1,
-                              modestbranding: 1
-                            },
-                            events: {
-                              onReady: function(event) { event.target.playVideo(); },
-                              onStateChange: function(event) {
-                                // Count only active playback time; pausing the video pauses this timer.
-                                wasPlaying = (event.data === YT.PlayerState.PLAYING);
-                                if (event.data === YT.PlayerState.ENDED && !unlocked) {
-                                  player.seekTo(0, true);
-                                  player.playVideo();
+                        @JavascriptInterface
+                        fun onPlayerError(code: Int) {
+                            android.util.Log.e("QuickWinVideo", "YouTube player error code: $code")
+                        }
+                    }, "QuickWinBridge")
+
+                    // Use YouTube's official IFrame Player API. Playback starts from the
+                    // user's tap, avoiding WebView autoplay/audio-only failures.
+                    val html = """
+                        <!doctype html>
+                        <html>
+                        <head>
+                          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+                          <meta name="referrer" content="strict-origin-when-cross-origin">
+                          <style>
+                            html, body { margin:0; padding:0; width:100%; height:100%;
+                              background:#000; overflow:hidden; }
+                            #player { position:absolute; inset:0; width:100%; height:100%; }
+                            #player iframe { position:absolute; inset:0; width:100% !important;
+                              height:100% !important; border:0; }
+                          </style>
+                        </head>
+                        <body>
+                          <div id="player"></div>
+                          <script>
+                            var player;
+                            var watchedSeconds = 0;
+                            var unlocked = false;
+                            var wasPlaying = false;
+                            setInterval(function() {
+                              if (wasPlaying && !unlocked) {
+                                watchedSeconds += 0.25;
+                                if (watchedSeconds >= 35) {
+                                  unlocked = true;
+                                  QuickWinBridge.onWatchTimeCompleted();
                                 }
-                              },
-                              onError: function(event) {
-                                QuickWinBridge.onPlayerError(event.data);
                               }
+                            }, 250);
+                            var tag = document.createElement('script');
+                            tag.src = 'https://www.youtube.com/iframe_api';
+                            document.head.appendChild(tag);
+                            function onYouTubeIframeAPIReady() {
+                              player = new YT.Player('player', {
+                                width: '100%',
+                                height: '100%',
+                                videoId: '$videoId',
+                                playerVars: {
+                                  playsinline: 1,
+                                  controls: 1,
+                                  rel: 0,
+                                  enablejsapi: 1,
+                                  origin: 'https://quickwin.app',
+                                  autoplay: 0
+                                },
+                                events: {
+                                  onStateChange: function(event) {
+                                    wasPlaying = (event.data === YT.PlayerState.PLAYING);
+                                  },
+                                  onError: function(event) {
+                                    QuickWinBridge.onPlayerError(event.data);
+                                  }
+                                }
+                              });
                             }
-                          });
-                        }
-                      </script>
-                    </body>
-                    </html>
-                """.trimIndent()
-                loadDataWithBaseURL("https://quickwin.app/", html, "text/html", "UTF-8", null)
-            }
-        },
-        update = { }
-    )
+                          </script>
+                        </body>
+                        </html>
+                    """.trimIndent()
+                    loadDataWithBaseURL("https://quickwin.app/", html, "text/html", "UTF-8", null)
+                }
+            },
+            update = { }
+        )
     }
 }
