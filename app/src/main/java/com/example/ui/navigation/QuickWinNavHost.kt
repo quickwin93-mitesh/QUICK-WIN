@@ -1,5 +1,9 @@
 package com.example.ui.navigation
 
+import android.app.Activity
+import androidx.compose.ui.platform.LocalContext
+import com.example.ui.components.QuickWinAdManager
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +34,7 @@ fun QuickWinNavHost(
     viewModel: QuickWinViewModel = viewModel(factory = QuickWinViewModel.Factory),
     startDestination: String = QuickWinRoutes.SPLASH
 ) {
+    val activity = LocalContext.current as? Activity
     val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
     val walletCoins by viewModel.walletCoins.collectAsStateWithLifecycle()
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
@@ -140,10 +145,17 @@ fun QuickWinNavHost(
                     navController.popBackStack()
                 },
                 onNextClick = {
-                    if (stepNumber < QuickWinConstants.TOTAL_TASKS) {
-                        navController.navigate(QuickWinRoutes.taskRoute(stepNumber + 1))
+                    val continueToNext = {
+                        if (stepNumber < QuickWinConstants.TOTAL_TASKS) {
+                            navController.navigate(QuickWinRoutes.taskRoute(stepNumber + 1))
+                        } else {
+                            navController.navigate(QuickWinRoutes.CUSTOMER_FORM)
+                        }
+                    }
+                    if (activity != null) {
+                        QuickWinAdManager.showTaskTransitionAd(activity, continueToNext)
                     } else {
-                        navController.navigate(QuickWinRoutes.CUSTOMER_FORM)
+                        continueToNext()
                     }
                 },
                 onBackClick = {
