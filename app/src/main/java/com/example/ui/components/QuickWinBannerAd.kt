@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -39,16 +40,27 @@ fun QuickWinBannerAd(modifier: Modifier = Modifier) {
 
     LaunchedEffect(adView, adSize, isPreview) {
         if (!isPreview) {
-            val request = BannerAdRequest.Builder(QuickWinAdConfig.ADMOB_BANNER, adSize).build()
-            adView.loadAd(request, object : AdLoadCallback<BannerAd> {
-                override fun onAdLoaded(ad: BannerAd) {
-                    Log.i("QuickWinAds", "AdMob banner loaded successfully")
-                }
+            // Do not request a banner until the app-wide SDK initialization has finished.
+            var waitedMs = 0
+            while (!QuickWinAdConfig.admobInitialized && waitedMs < 30_000) {
+                delay(250)
+                waitedMs += 250
+            }
+            if (!QuickWinAdConfig.admobInitialized) {
+                Log.e("QuickWinAds", "AdMob initialization did not complete within 30 seconds")
+            } else {
+                Log.i("QuickWinAds", "Requesting AdMob banner: ${QuickWinAdConfig.ADMOB_BANNER}")
+                val request = BannerAdRequest.Builder(QuickWinAdConfig.ADMOB_BANNER, adSize).build()
+                adView.loadAd(request, object : AdLoadCallback<BannerAd> {
+                    override fun onAdLoaded(ad: BannerAd) {
+                        Log.i("QuickWinAds", "AdMob banner loaded successfully")
+                    }
 
-                override fun onAdFailedToLoad(adError: LoadAdError) {
-                    Log.e("QuickWinAds", "AdMob banner failed: $adError")
-                }
-            })
+                    override fun onAdFailedToLoad(adError: LoadAdError) {
+                        Log.e("QuickWinAds", "AdMob banner failed to load: $adError")
+                    }
+                })
+            }
         }
     }
 
