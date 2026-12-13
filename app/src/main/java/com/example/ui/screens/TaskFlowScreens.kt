@@ -130,10 +130,6 @@ fun SequentialTaskScreen(
                     .widthIn(max = 600.dp)
                     .align(Alignment.TopCenter)
             ) {
-                // Both ad networks have dedicated, visible banner placements.
-                QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
-                QuickWinUnityBannerAd(modifier = Modifier.fillMaxWidth())
-
                 // Progress Card
                 Surface(
                     color = NavyCard,
