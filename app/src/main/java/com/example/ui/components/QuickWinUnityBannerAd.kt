@@ -98,6 +98,7 @@ fun QuickWinUnityBannerAd(modifier: Modifier = Modifier) {
             } else {
                 Log.e("QuickWinAds", "Unity banner failed to load: ${error?.message}")
             }
+            }
         })
     }
 }
