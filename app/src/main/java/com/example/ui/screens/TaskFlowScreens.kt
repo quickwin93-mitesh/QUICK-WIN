@@ -59,8 +59,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import android.content.Intent
-import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.model.CustomerDetailsSubmission
 import com.example.data.model.QuickWinConstants
 import com.example.data.model.TaskStep
@@ -92,7 +97,8 @@ fun SequentialTaskScreen(
     onNextClick: () -> Unit,
     onBackClick: () -> Unit
 ) {
-    val context = LocalContext.current
+    var videoCompleted by rememberSaveable(task.stepNumber) { mutableStateOf(false) }
+    val adCompleted = false // Live ad callbacks are not integrated in this demo build.
     val totalSteps = QuickWinConstants.TOTAL_TASKS
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
 
@@ -256,81 +262,38 @@ fun SequentialTaskScreen(
                         )
 
                         if (task.youtubeVideoUrl.isNotBlank()) {
-                            Surface(
-                                color = NavySurface,
-                                shape = RoundedCornerShape(16.dp),
-                                border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.55f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                                    modifier = Modifier.padding(14.dp)
-                                ) {
-                                    Text(
-                                        text = "Optional YouTube Video",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = PureWhite,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        text = "Watch this channel video if you wish. Viewing, liking, commenting or subscribing is not required to use QUICK WIN and does not unlock Coins.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = SlateLight
-                                    )
-                                    EmeraldPrimaryButton(
-                                        text = "Open Video ${task.stepNumber} on YouTube",
-                                        onClick = {
-                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(task.youtubeVideoUrl))
-                                            context.startActivity(intent)
-                                        },
-                                        icon = Icons.Rounded.TaskAlt,
-                                        testTag = "task_${task.stepNumber}_youtube_button"
-                                    )
-                                }
-                            }
+                            Text(
+                                text = "Watch this video inside QUICK WIN",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = PureWhite,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            QuickWinYouTubePlayer(
+                                videoUrl = task.youtubeVideoUrl,
+                                onThirtyFiveSecondsCompleted = { videoCompleted = true }
+                            )
+                            Text(
+                                text = if (videoCompleted) "Video Status: Completed (35/35 seconds)" else "Video Status: In progress — 35 seconds of playback required",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (videoCompleted) EmeraldGlow else SlateLight
+                            )
                         }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            task.options.forEachIndexed { index, option ->
-                                val isSelected = selectedOption == option
-                                Surface(
-                                    color = if (isSelected) EmeraldContainer else NavySurface,
-                                    shape = RoundedCornerShape(14.dp),
-                                    border = BorderStroke(
-                                        width = if (isSelected) 1.5.dp else 1.dp,
-                                        color = if (isSelected) EmeraldPrimary else NavyBorder
-                                    ),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .clickable { onSelectOption(option) }
-                                        .testTag("task_${task.stepNumber}_option_$index")
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (isSelected) {
-                                                Icons.Rounded.CheckCircle
-                                            } else {
-                                                Icons.Rounded.RadioButtonUnchecked
-                                            },
-                                            contentDescription = null,
-                                            tint = if (isSelected) EmeraldGlow else SlateMuted,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        Text(
-                                            text = option,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = PureWhite,
-                                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        TaskRequirementStatus(
+                            label = "Ad Status",
+                            complete = adCompleted,
+                            waitingText = "Waiting for a real ad to be served"
+                        )
+                        TaskRequirementStatus(
+                            label = "Video Status",
+                            complete = videoCompleted,
+                            waitingText = "35 seconds of video playback required"
+                        )
+                        TaskRequirementStatus(
+                            label = "Next Task Status",
+                            complete = adCompleted && videoCompleted,
+                            waitingText = "Unlocks when Ad and Video are both complete"
+                        )
                     }
                 }
 
@@ -358,7 +321,7 @@ fun SequentialTaskScreen(
                                 "Continue to Form"
                             },
                             onClick = onNextClick,
-                            enabled = selectedOption != null,
+                            enabled = adCompleted && videoCompleted,
                             icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             testTag = "task_next_button"
                         )
@@ -367,7 +330,7 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = "Select an option above to unlock the next step.",
+                        text = "Complete the ad and 35-second video requirements to unlock the next step.",
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
@@ -661,4 +624,95 @@ fun CustomerDetailsFormScreen(
             }
         }
     }
+}
+
+
+@Composable
+private fun TaskRequirementStatus(
+    label: String,
+    complete: Boolean,
+    waitingText: String
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (complete) EmeraldContainer else NavySurface)
+            .padding(12.dp)
+    ) {
+        Icon(
+            imageVector = if (complete) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+            contentDescription = null,
+            tint = if (complete) EmeraldGlow else SlateMuted
+        )
+        Column {
+            Text(label, color = PureWhite, fontWeight = FontWeight.SemiBold)
+            Text(
+                if (complete) "Completed" else waitingText,
+                color = if (complete) EmeraldGlow else SlateLight,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickWinYouTubePlayer(
+    videoUrl: String,
+    onThirtyFiveSecondsCompleted: () -> Unit
+) {
+    val videoId = videoUrl.substringAfterLast('/').substringBefore('?')
+    AndroidView(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(220.dp)
+            .clip(RoundedCornerShape(14.dp)),
+        factory = { context ->
+            WebView(context).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.mediaPlaybackRequiresUserGesture = true
+                webChromeClient = WebChromeClient()
+                webViewClient = WebViewClient()
+                addJavascriptInterface(object {
+                    @JavascriptInterface
+                    fun onProgress(seconds: Int) {
+                        if (seconds >= 35) {
+                            Handler(Looper.getMainLooper()).post {
+                                onThirtyFiveSecondsCompleted()
+                            }
+                        }
+                    }
+                }, "QuickWinBridge")
+                val html = """
+                    <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <style>html,body,#player{margin:0;width:100%;height:100%;background:#071426;overflow:hidden}</style>
+                    </head><body><div id="player"></div>
+                    <script>
+                    var player, watched=0, lastTime=0, lastState=-1, finished=false;
+                    var tag=document.createElement('script'); tag.src='https://www.youtube.com/iframe_api';
+                    document.head.appendChild(tag);
+                    function onYouTubeIframeAPIReady(){
+                      player=new YT.Player('player',{height:'100%',width:'100%',videoId:'$videoId',
+                        playerVars:{playsinline:1,rel:0},
+                        events:{onReady:function(){setInterval(track,500);},
+                        onStateChange:function(e){lastState=e.data;} }});
+                    }
+                    function track(){
+                      if(!player || finished || lastState!==1) return;
+                      var now=player.getCurrentTime();
+                      var delta=now-lastTime;
+                      if(delta>0 && delta<=1.5) watched+=delta;
+                      lastTime=now;
+                      if(watched>=35){finished=true;QuickWinBridge.onProgress(35);}
+                    }
+                    </script></body></html>
+                """.trimIndent()
+                loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null)
+            }
+        },
+        update = { }
+    )
 }
