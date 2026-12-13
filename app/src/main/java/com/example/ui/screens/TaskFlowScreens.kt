@@ -77,6 +77,8 @@ import com.example.ui.components.EmeraldPrimaryButton
 import com.example.ui.components.NavySecondaryButton
 import com.example.ui.components.NavyTextField
 import com.example.ui.components.QuickWinBackTopBar
+import com.example.ui.components.QuickWinBannerAd
+import com.example.ui.components.QuickWinUnityBannerAd
 import com.example.ui.state.UiActionFeedback
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldGlow
@@ -128,6 +130,10 @@ fun SequentialTaskScreen(
                     .widthIn(max = 600.dp)
                     .align(Alignment.TopCenter)
             ) {
+                // Both ad networks have dedicated, visible banner placements.
+                QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
+                QuickWinUnityBannerAd(modifier = Modifier.fillMaxWidth())
+
                 // Progress Card
                 Surface(
                     color = NavyCard,
@@ -282,6 +288,9 @@ fun SequentialTaskScreen(
                         )
                     }
                 }
+
+                QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
+                QuickWinUnityBannerAd(modifier = Modifier.fillMaxWidth())
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -473,6 +482,10 @@ fun CustomerDetailsFormScreen(
                     text = "Demo Submission: Data stays in memory for this prototype session only."
                 )
 
+                // Ad placements remain separate from customer Coins and form submission.
+                QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
+                QuickWinUnityBannerAd(modifier = Modifier.fillMaxWidth())
+
                 Surface(
                     color = NavyCard,
                     shape = RoundedCornerShape(22.dp),
@@ -659,7 +672,7 @@ private fun QuickWinYouTubePlayer(
     AndroidView(
         modifier = Modifier
             .fillMaxWidth()
-            .height(480.dp)
+            .height(560.dp)
             .clip(RoundedCornerShape(14.dp)),
         factory = { context ->
             WebView(context).apply {
@@ -670,6 +683,9 @@ private fun QuickWinYouTubePlayer(
                 settings.databaseEnabled = true
                 settings.setSupportMultipleWindows(false)
                 setBackgroundColor(android.graphics.Color.BLACK)
+                setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+                settings.loadWithOverviewMode = true
+                settings.useWideViewPort = true
                 settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                 android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                 webChromeClient = WebChromeClient()
@@ -705,8 +721,12 @@ private fun QuickWinYouTubePlayer(
                       <meta name="viewport" content="width=device-width, initial-scale=1.0">
                       <meta name="referrer" content="strict-origin-when-cross-origin">
                       <style>
-                        html,body,#player { margin:0; padding:0; width:100%; height:100%;
-                          background:#071426; overflow:hidden; }
+                        html,body { margin:0; padding:0; width:100%; height:100%;
+                          background:#000; overflow:hidden; }
+                        #player { position:absolute; inset:0; width:100%; height:100%;
+                          background:#000; }
+                        #player iframe { position:absolute; inset:0; width:100% !important;
+                          height:100% !important; border:0; }
                       </style>
                     </head>
                     <body>
@@ -739,7 +759,9 @@ private fun QuickWinYouTubePlayer(
                               controls: 1,
                               rel: 0,
                               enablejsapi: 1,
-                              origin: 'https://quickwin.app'
+                              origin: 'https://quickwin.app',
+                              autoplay: 1,
+                              modestbranding: 1
                             },
                             events: {
                               onReady: function(event) { event.target.playVideo(); },
