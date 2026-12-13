@@ -47,6 +47,18 @@ class MainActivity : ComponentActivity() {
             val appOpenId = if (BuildConfig.DEBUG) "/21775744923/example/app-open" else QuickWinAdConfig.ADMOB_APP_OPEN
             runCatching { AppOpenAdPreloader.pollAd(appOpenId) }.getOrNull()?.let { ad ->
                 ad.adEventCallback = object : AppOpenAdEventCallback {
+                    override fun onAdShowedFullScreenContent() {
+                        android.util.Log.i("QuickWinAds", "App Open shown")
+                    }
+                    override fun onAdDismissedFullScreenContent() {
+                        android.util.Log.i("QuickWinAds", "App Open dismissed")
+                    }
+                    override fun onAdFailedToShowFullScreenContent(error: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
+                        android.util.Log.e("QuickWinAds", "App Open failed to show: ${error.message}")
+                    }
+                    override fun onAdClicked() {
+                        android.util.Log.i("QuickWinAds", "App Open clicked")
+                    }
                     override fun onAdImpression() {
                         android.util.Log.i("QuickWinAds", "App Open impression")
                     }
