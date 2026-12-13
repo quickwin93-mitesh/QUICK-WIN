@@ -126,7 +126,7 @@ fun SequentialTaskScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 14.dp)
+                    .padding(horizontal = 6.dp, vertical = 14.dp)
                     .widthIn(max = 600.dp)
                     .align(Alignment.TopCenter)
             ) {
@@ -684,7 +684,7 @@ private fun QuickWinYouTubePlayer(
                 WebView(viewContext).apply {
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
-                    settings.mediaPlaybackRequiresUserGesture = true
+                    settings.mediaPlaybackRequiresUserGesture = false
                     settings.javaScriptCanOpenWindowsAutomatically = false
                     settings.databaseEnabled = true
                     settings.setSupportMultipleWindows(false)
@@ -733,7 +733,7 @@ private fun QuickWinYouTubePlayer(
                               background:#000; overflow:hidden; }
                             #player { position:absolute; inset:0; width:100%; height:100%; }
                             #player iframe { position:absolute; inset:0; width:100% !important;
-                              height:100% !important; border:0; }
+                              height:100% !important; border:0; display:block; }
                           </style>
                         </head>
                         <body>
@@ -755,7 +755,9 @@ private fun QuickWinYouTubePlayer(
                                   rel: 0,
                                   enablejsapi: 1,
                                   origin: 'https://quickwin.app',
-                                  autoplay: 0
+                                  autoplay: 0,
+                                  fs: 1,
+                                  iv_load_policy: 3
                                 },
                                 events: {
                                   onReady: function(event) {
