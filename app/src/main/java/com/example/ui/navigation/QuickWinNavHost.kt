@@ -141,12 +141,21 @@ fun QuickWinNavHost(
                             }
                         }.onFailure { error ->
                             android.util.Log.e("QuickWinFlow", "Unable to open Task 1", error)
+                            if (activity != null) Toast.makeText(activity, "Unable to open Task 1. Please try GO again.", Toast.LENGTH_LONG).show()
                         }
                         Unit
                     }
                     if (activity != null) {
-                        QuickWinAdManager.showGoAds(activity) { shown ->
-                            if (shown) startTaskOne() else Toast.makeText(activity, "Ads are not available. Please tap GO again.", Toast.LENGTH_SHORT).show()
+                        QuickWinAdManager.showGoAds(activity) { goAdsShown ->
+                            if (!goAdsShown) {
+                                Toast.makeText(activity, "GO ads are not available. Please tap GO again.", Toast.LENGTH_SHORT).show()
+                            } else {
+                                // GO ads (2 Unity + 1 AdMob) are followed by Task 1 entry ads (3 Unity + 3 AdMob).
+                                QuickWinAdManager.showTaskTransitionAds(activity) { taskAdsShown ->
+                                    if (taskAdsShown) startTaskOne()
+                                    else Toast.makeText(activity, "Task 1 ads could not be completed. Please tap GO again.", Toast.LENGTH_SHORT).show()
+                                }
+                            }
                         }
                     } else {
                         startTaskOne()
@@ -198,12 +207,14 @@ fun QuickWinNavHost(
                             navController.navigate(QuickWinRoutes.CUSTOMER_FORM)
                         }
                     }
-                    if (activity != null) {
+                    if (stepNumber < QuickWinConstants.TOTAL_TASKS && activity != null) {
+                        // Every task entry from Task 2 through Task 7 is gated by 3 Unity + 3 AdMob ads.
                         QuickWinAdManager.showTaskTransitionAds(activity) { shown ->
                             if (shown) continueToNext()
-                            else Toast.makeText(activity, "All 6 ads could not be loaded. Please tap Next again.", Toast.LENGTH_SHORT).show()
+                            else Toast.makeText(activity, "All 6 task ads could not be completed. Please tap Next again.", Toast.LENGTH_SHORT).show()
                         }
                     } else {
+                        // Task 7 goes to the final details form; no extra task-entry ad set here.
                         continueToNext()
                     }
                 },
@@ -237,10 +248,22 @@ fun QuickWinNavHost(
                     }
                 },
                 onCycleCompleted = {
-                    viewModel.resetTaskSession()
-                    navController.navigate(QuickWinRoutes.taskRoute(1)) {
-                        popUpTo(QuickWinRoutes.HOME) { inclusive = false }
-                        launchSingleTop = true
+                    val returnToTaskOne = {
+                        viewModel.resetTaskSession()
+                        navController.navigate(QuickWinRoutes.taskRoute(1)) {
+                            popUpTo(QuickWinRoutes.HOME) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                        Unit
+                    }
+                    if (activity != null) {
+                        // After the 4 Submit ads and successful form submission, require 3 Unity + 3 AdMob before Task 1.
+                        QuickWinAdManager.showTaskTransitionAds(activity) { shown ->
+                            if (shown) returnToTaskOne()
+                            else Toast.makeText(activity, "Cycle submitted, but Task 1 ads are unavailable. Please retry to start the next cycle.", Toast.LENGTH_LONG).show()
+                        }
+                    } else {
+                        returnToTaskOne()
                     }
                 },
                 onBackClick = {
