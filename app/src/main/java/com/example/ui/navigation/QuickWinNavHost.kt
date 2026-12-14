@@ -161,11 +161,15 @@ fun QuickWinNavHost(
                 if (adIndex == completedTaskAds && completedTaskAds < 4 && !taskAdLoading && activity != null) {
                     taskAdLoading = true
                     QuickWinAdManager.showSingleTaskAd(activity) { shown ->
-                        taskAdLoading = false
-                        if (shown) {
-                            completedTaskAds = (completedTaskAds + 1).coerceAtMost(4)
-                        } else {
-                            Toast.makeText(activity, "Ad ${adIndex + 1} of 4 could not be completed. Please retry this ad.", Toast.LENGTH_SHORT).show()
+                        activity.runOnUiThread {
+                            taskAdLoading = false
+                            if (shown && adIndex == completedTaskAds) {
+                                completedTaskAds = (adIndex + 1).coerceAtMost(4)
+                                android.util.Log.i("QuickWinFlow", "Task $stepNumber ad ${adIndex + 1}/4 marked complete")
+                            } else if (!shown) {
+                                android.util.Log.w("QuickWinFlow", "Task $stepNumber ad ${adIndex + 1}/4 not completed; keeping step locked")
+                                Toast.makeText(activity, "Ad ${adIndex + 1} of 4 was not completed. Please retry this ad.", Toast.LENGTH_SHORT).show()
+                            }
                         }
                     }
                 }
