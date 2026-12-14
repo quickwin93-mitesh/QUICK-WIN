@@ -77,7 +77,6 @@ import com.example.ui.components.NavySecondaryButton
 import com.example.ui.components.NavyTextField
 import com.example.ui.components.QuickWinBackTopBar
 import com.example.ui.components.QuickWinBannerAd
-import com.example.ui.components.QuickWinUnityBannerAd
 import com.example.ui.state.UiActionFeedback
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldGlow
@@ -285,7 +284,6 @@ fun SequentialTaskScreen(
                 }
 
                 QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
-                QuickWinUnityBannerAd(modifier = Modifier.fillMaxWidth())
 
                 Spacer(modifier = Modifier.height(4.dp))
 
