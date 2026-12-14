@@ -26,7 +26,7 @@ object QuickWinAdManager {
     }
 
     fun showTaskTransitionAds(activity: Activity, onFinished: (Boolean) -> Unit) {
-        showUnitySequence(activity, adCount = 6, onFinished = onFinished)
+        showUnitySequence(activity, adCount = 3, onFinished = onFinished)
     }
 
     fun showSubmitAds(activity: Activity, onFinished: (Boolean) -> Unit) {
