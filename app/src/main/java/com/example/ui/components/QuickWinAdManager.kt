@@ -29,6 +29,10 @@ object QuickWinAdManager {
         showUnitySequence(activity, adCount = 4, onFinished = onFinished)
     }
 
+    fun showNextCycleAds(activity: Activity, onFinished: (Boolean) -> Unit) {
+        showUnitySequence(activity, adCount = 3, onFinished = onFinished)
+    }
+
     fun showSubmitAds(activity: Activity, onFinished: (Boolean) -> Unit) {
         showUnitySequence(activity, adCount = 2, onFinished = onFinished)
     }
