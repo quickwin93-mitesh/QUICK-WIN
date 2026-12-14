@@ -7,6 +7,9 @@ import com.example.ui.components.QuickWinAdManager
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -65,22 +68,9 @@ fun QuickWinNavHost(
             LoginScreen(
                 onLoginSuccess = { mobile ->
                     viewModel.loginUser(mobile) {
-                        val enterHome = {
-                            navController.navigate(QuickWinRoutes.HOME) {
-                                popUpTo(QuickWinRoutes.LOGIN) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                            Unit
-                        }
-                        if (activity != null) {
-                            QuickWinAdManager.showLoginAd(activity) { shown ->
-                                if (!shown) {
-                                    Toast.makeText(activity, "Unity ad is unavailable right now.", Toast.LENGTH_SHORT).show()
-                                }
-                                enterHome()
-                            }
-                        } else {
-                            enterHome()
+                        navController.navigate(QuickWinRoutes.HOME) {
+                            popUpTo(QuickWinRoutes.LOGIN) { inclusive = true }
+                            launchSingleTop = true
                         }
                     }
                 },
@@ -102,22 +92,9 @@ fun QuickWinNavHost(
                         pinCode = pinCode,
                         upiMobileNumber = upiMobile
                     ) {
-                        val enterHome = {
-                            navController.navigate(QuickWinRoutes.HOME) {
-                                popUpTo(QuickWinRoutes.LOGIN) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                            Unit
-                        }
-                        if (activity != null) {
-                            QuickWinAdManager.showLoginAd(activity) { shown ->
-                                if (!shown) {
-                                    Toast.makeText(activity, "Unity ad is unavailable right now.", Toast.LENGTH_SHORT).show()
-                                }
-                                enterHome()
-                            }
-                        } else {
-                            enterHome()
+                        navController.navigate(QuickWinRoutes.HOME) {
+                            popUpTo(QuickWinRoutes.LOGIN) { inclusive = true }
+                            launchSingleTop = true
                         }
                     }
                 },
@@ -178,6 +155,21 @@ fun QuickWinNavHost(
             val stepNumber = (backStackEntry.arguments?.getInt("stepNumber") ?: 1)
                 .coerceIn(1, QuickWinConstants.TOTAL_TASKS)
             val task = viewModel.tasks[stepNumber - 1]
+            var completedTaskAds by rememberSaveable(stepNumber) { mutableStateOf(0) }
+            var taskAdLoading by rememberSaveable(stepNumber) { mutableStateOf(false) }
+            val startSingleTaskAd: (Int) -> Unit = { adIndex ->
+                if (adIndex == completedTaskAds && completedTaskAds < 4 && !taskAdLoading && activity != null) {
+                    taskAdLoading = true
+                    QuickWinAdManager.showSingleTaskAd(activity) { shown ->
+                        taskAdLoading = false
+                        if (shown) {
+                            completedTaskAds = (completedTaskAds + 1).coerceAtMost(4)
+                        } else {
+                            Toast.makeText(activity, "Ad ${adIndex + 1} of 4 could not be completed. Please retry this ad.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
             SequentialTaskScreen(
                 task = task,
                 selectedOption = selectedTaskAnswers[stepNumber],
@@ -187,6 +179,9 @@ fun QuickWinNavHost(
                 onPreviousClick = {
                     navController.popBackStack()
                 },
+                completedTaskAds = completedTaskAds,
+                taskAdLoading = taskAdLoading,
+                onStartTaskAd = startSingleTaskAd,
                 onNextClick = {
                     val continueToNext = {
                         task.options.firstOrNull()?.let { option ->
@@ -198,14 +193,7 @@ fun QuickWinNavHost(
                             navController.navigate(QuickWinRoutes.CUSTOMER_FORM)
                         }
                     }
-                    if (activity != null) {
-                        QuickWinAdManager.showTaskTransitionAds(activity) { shown ->
-                            if (shown) continueToNext()
-                            else Toast.makeText(activity, "All 6 ads could not be loaded. Please tap Next again.", Toast.LENGTH_SHORT).show()
-                        }
-                    } else {
-                        continueToNext()
-                    }
+                    if (completedTaskAds == 4) continueToNext()
                 },
                 onBackClick = {
                     navController.popBackStack()
@@ -237,10 +225,18 @@ fun QuickWinNavHost(
                     }
                 },
                 onCycleCompleted = {
-                    viewModel.resetTaskSession()
-                    navController.navigate(QuickWinRoutes.taskRoute(1)) {
-                        popUpTo(QuickWinRoutes.HOME) { inclusive = false }
-                        launchSingleTop = true
+                    if (activity != null) {
+                        QuickWinAdManager.showNextCycleAds(activity) { shown ->
+                            if (shown) {
+                                viewModel.resetTaskSession()
+                                navController.navigate(QuickWinRoutes.taskRoute(1)) {
+                                    popUpTo(QuickWinRoutes.HOME) { inclusive = false }
+                                    launchSingleTop = true
+                                }
+                            } else {
+                                Toast.makeText(activity, "The next cycle needs 3 completed Unity ads. Please tap Start Next Cycle again.", Toast.LENGTH_LONG).show()
+                            }
+                        }
                     }
                 },
                 onBackClick = {

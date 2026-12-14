@@ -1,4 +1,5 @@
 name: QUICK WIN Android APK Build
+# Rebuild after the three-ad task gate import fix
 
 on:
   push:
@@ -9,6 +10,7 @@ on:
       - stage-5-in-app-video-status
       - stage-6-three-go-ads-youtube-webview
       - stage-7-full-ad-sequence-shorts-submit-fix
+      - stage-8-unity-only-ads
   workflow_dispatch:
 
 jobs:

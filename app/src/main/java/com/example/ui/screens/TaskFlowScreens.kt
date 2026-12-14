@@ -77,7 +77,6 @@ import com.example.ui.components.NavySecondaryButton
 import com.example.ui.components.NavyTextField
 import com.example.ui.components.QuickWinBackTopBar
 import com.example.ui.components.QuickWinBannerAd
-import com.example.ui.components.QuickWinUnityBannerAd
 import com.example.ui.state.UiActionFeedback
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldGlow
@@ -98,11 +97,15 @@ fun SequentialTaskScreen(
     onSelectOption: (String) -> Unit,
     onPreviousClick: () -> Unit,
     onNextClick: () -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    completedTaskAds: Int,
+    taskAdLoading: Boolean,
+    onStartTaskAd: (Int) -> Unit
 ) {
     var videoCompleted by rememberSaveable(task.stepNumber) { mutableStateOf(false) }
     val totalSteps = QuickWinConstants.TOTAL_TASKS
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
+    val allTaskAdsCompleted = completedTaskAds >= 4
 
     Scaffold(
         containerColor = NavyDeep,
@@ -266,7 +269,7 @@ fun SequentialTaskScreen(
                         }
 
                         Text(
-                            text = "Complete the required ads after each task to continue.",
+                            text = "Watch at least 35 seconds of the video, then complete all 4 ads below in order to unlock the next task.",
                             style = MaterialTheme.typography.bodySmall,
                             color = SlateMuted
                         )
@@ -274,20 +277,29 @@ fun SequentialTaskScreen(
                         TaskRequirementStatus(
                             label = "Video Status",
                             complete = videoCompleted,
-                            waitingText = "Watch the complete video until it ends"
-                        )
-                        TaskRequirementStatus(
-                            label = "Next Task Status",
-                            complete = videoCompleted,
-                            waitingText = "Unlocks after the complete video finishes"
+                            waitingText = "Watch 35 seconds of active video playback"
                         )
                     }
                 }
 
-                QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
-                QuickWinUnityBannerAd(modifier = Modifier.fillMaxWidth())
-
                 Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = "Complete the 4 ads in order",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = PureWhite,
+                    fontWeight = FontWeight.SemiBold
+                )
+                for (adIndex in 0 until 4) {
+                    TaskAdStepBox(
+                        adNumber = adIndex + 1,
+                        completed = adIndex < completedTaskAds,
+                        active = videoCompleted && adIndex == completedTaskAds && !taskAdLoading,
+                        loading = videoCompleted && adIndex == completedTaskAds && taskAdLoading,
+                        enabled = videoCompleted && adIndex == completedTaskAds && !taskAdLoading,
+                        onClick = { onStartTaskAd(adIndex) }
+                    )
+                }
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -311,7 +323,7 @@ fun SequentialTaskScreen(
                                 "Continue to Form"
                             },
                             onClick = onNextClick,
-                            enabled = videoCompleted,
+                            enabled = videoCompleted && allTaskAdsCompleted,
                             icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             testTag = "task_next_button"
                         )
@@ -320,7 +332,7 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = "Play the complete video with sound to unlock the next step.",
+                        text = if (!videoCompleted) "Watch 35 seconds of active video playback to unlock Ad 1." else "Complete all 4 ads in order to unlock the next step.",
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
@@ -340,6 +352,7 @@ fun CustomerDetailsFormScreen(
     onBackClick: () -> Unit
 ) {
     var isSubmitting by rememberSaveable { mutableStateOf(false) }
+    var cycleSubmitted by rememberSaveable { mutableStateOf(false) }
     var submitAdError by rememberSaveable { mutableStateOf<String?>(null) }
     var fullName by rememberSaveable { mutableStateOf(user?.fullName.orEmpty()) }
     var mobileNumber by rememberSaveable { mutableStateOf(user?.mobileNumber.orEmpty()) }
@@ -357,7 +370,10 @@ fun CustomerDetailsFormScreen(
 
     LaunchedEffect(feedback) {
         when (feedback) {
-            is UiActionFeedback.Success -> onCycleCompleted()
+            is UiActionFeedback.Success -> {
+                isSubmitting = false
+                cycleSubmitted = true
+            }
             is UiActionFeedback.Error -> isSubmitting = false
             UiActionFeedback.Idle -> Unit
         }
@@ -450,9 +466,8 @@ fun CustomerDetailsFormScreen(
                     text = "Demo Submission: Data stays in memory for this prototype session only."
                 )
 
-                // Ad placements remain separate from customer Coins and form submission.
+                // Advertising placements are separate from customer Coins and rewards.
                 QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
-                QuickWinUnityBannerAd(modifier = Modifier.fillMaxWidth())
 
                 Surface(
                     color = NavyCard,
@@ -585,13 +600,28 @@ fun CustomerDetailsFormScreen(
                                 color = SlateLight
                             )
                         }
-                        EmeraldPrimaryButton(
-                            text = if (isSubmitting) "Showing Ads..." else "Submit",
-                            onClick = ::validateAndSubmit,
-                            enabled = confirmedDemo && !isSubmitting,
-                            icon = Icons.Rounded.TaskAlt,
-                            testTag = "customer_form_submit_button"
-                        )
+                        if (cycleSubmitted) {
+                            Text(
+                                text = "Your 7-task cycle was submitted successfully. Start the next cycle when you are ready.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = EmeraldGlow
+                            )
+                            EmeraldPrimaryButton(
+                                text = "Start Next Cycle (3 Ads)",
+                                onClick = onCycleCompleted,
+                                enabled = true,
+                                icon = Icons.Rounded.TaskAlt,
+                                testTag = "start_next_cycle_button"
+                            )
+                        } else {
+                            EmeraldPrimaryButton(
+                                text = if (isSubmitting) "Showing Ads..." else "Submit",
+                                onClick = ::validateAndSubmit,
+                                enabled = confirmedDemo && !isSubmitting,
+                                icon = Icons.Rounded.TaskAlt,
+                                testTag = "customer_form_submit_button"
+                            )
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -600,6 +630,68 @@ fun CustomerDetailsFormScreen(
     }
 }
 
+
+@Composable
+private fun TaskAdStepBox(
+    adNumber: Int,
+    completed: Boolean,
+    active: Boolean,
+    loading: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val highlighted = completed || active
+    Surface(
+        color = if (highlighted) EmeraldContainer else NavySurface,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(
+            1.dp,
+            if (highlighted) EmeraldPrimary else NavyBorder
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(14.dp)
+        ) {
+            Icon(
+                imageVector = if (completed) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                contentDescription = null,
+                tint = if (highlighted) EmeraldGlow else SlateMuted
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Ad $adNumber",
+                    color = if (highlighted) EmeraldGlow else PureWhite,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = when {
+                        completed -> "Completed"
+                        loading -> "Loading and showing ad..."
+                        active -> "Tap to watch this ad"
+                        !active && adNumber == 1 -> "Unlocks after 35-second video"
+                        else -> "Complete the previous ad first"
+                    },
+                    color = if (highlighted) EmeraldGlow else SlateLight,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            if (enabled || loading) {
+                Text(
+                    text = if (loading) "Please wait" else "WATCH",
+                    color = EmeraldGlow,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun TaskRequirementStatus(
