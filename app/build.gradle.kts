@@ -121,9 +121,8 @@ dependencies {
   // implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
-  // Ad SDKs: initialization and ad formats are added in the next integration step.
+  // Unity Ads is the only ad network used by QUICK WIN.
   implementation(libs.unity.ads)
-  implementation(libs.gma.next.gen)
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)
