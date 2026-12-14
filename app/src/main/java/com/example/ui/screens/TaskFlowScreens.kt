@@ -338,6 +338,7 @@ fun CustomerDetailsFormScreen(
     onBackClick: () -> Unit
 ) {
     var isSubmitting by rememberSaveable { mutableStateOf(false) }
+    var cycleSubmitted by rememberSaveable { mutableStateOf(false) }
     var submitAdError by rememberSaveable { mutableStateOf<String?>(null) }
     var fullName by rememberSaveable { mutableStateOf(user?.fullName.orEmpty()) }
     var mobileNumber by rememberSaveable { mutableStateOf(user?.mobileNumber.orEmpty()) }
@@ -355,7 +356,10 @@ fun CustomerDetailsFormScreen(
 
     LaunchedEffect(feedback) {
         when (feedback) {
-            is UiActionFeedback.Success -> onCycleCompleted()
+            is UiActionFeedback.Success -> {
+                isSubmitting = false
+                cycleSubmitted = true
+            }
             is UiActionFeedback.Error -> isSubmitting = false
             UiActionFeedback.Idle -> Unit
         }
@@ -448,9 +452,8 @@ fun CustomerDetailsFormScreen(
                     text = "Demo Submission: Data stays in memory for this prototype session only."
                 )
 
-                // Ad placements remain separate from customer Coins and form submission.
+                // Advertising placements are separate from customer Coins and rewards.
                 QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
-                QuickWinUnityBannerAd(modifier = Modifier.fillMaxWidth())
 
                 Surface(
                     color = NavyCard,
@@ -583,13 +586,28 @@ fun CustomerDetailsFormScreen(
                                 color = SlateLight
                             )
                         }
-                        EmeraldPrimaryButton(
-                            text = if (isSubmitting) "Showing Ads..." else "Submit",
-                            onClick = ::validateAndSubmit,
-                            enabled = confirmedDemo && !isSubmitting,
-                            icon = Icons.Rounded.TaskAlt,
-                            testTag = "customer_form_submit_button"
-                        )
+                        if (cycleSubmitted) {
+                            Text(
+                                text = "Your 7-task cycle was submitted successfully. Start the next cycle when you are ready.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = EmeraldGlow
+                            )
+                            EmeraldPrimaryButton(
+                                text = "Start Next Cycle (6 Ads)",
+                                onClick = onCycleCompleted,
+                                enabled = true,
+                                icon = Icons.Rounded.TaskAlt,
+                                testTag = "start_next_cycle_button"
+                            )
+                        } else {
+                            EmeraldPrimaryButton(
+                                text = if (isSubmitting) "Showing Ads..." else "Submit",
+                                onClick = ::validateAndSubmit,
+                                enabled = confirmedDemo && !isSubmitting,
+                                icon = Icons.Rounded.TaskAlt,
+                                testTag = "customer_form_submit_button"
+                            )
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(12.dp))
