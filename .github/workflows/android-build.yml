@@ -7,6 +7,7 @@ on:
       - stage-3-continuous-internet-lock
       - stage-4-youtube-video-links
       - stage-5-in-app-video-status
+      - stage-6-three-go-ads-youtube-webview
   workflow_dispatch:
 
 jobs:
