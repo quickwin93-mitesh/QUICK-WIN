@@ -106,6 +106,10 @@ fun SequentialTaskScreen(
     val totalSteps = QuickWinConstants.TOTAL_TASKS
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
 
+    LaunchedEffect(videoCompleted) {
+        if (videoCompleted) onRetryTransitionAds()
+    }
+
     Scaffold(
         containerColor = NavyDeep,
         topBar = {
