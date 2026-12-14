@@ -210,23 +210,9 @@ fun QuickWinNavHost(
                 user = currentUser,
                 feedback = cycleFeedback,
                 onSubmitForm = { submission, onAdsReady ->
-                    val submitAfterAds = {
-                        viewModel.submitCustomerDetails(submission)
-                        onAdsReady(true)
-                        Unit
-                    }
-                    if (activity != null) {
-                        QuickWinAdManager.showSubmitAds(activity) { shown ->
-                            if (shown) {
-                                submitAfterAds()
-                            } else {
-                                onAdsReady(false)
-                                Toast.makeText(activity, "Submit ads are not available. Please try again.", Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    } else {
-                        submitAfterAds()
-                    }
+                    // Submission is intentionally ad-free.
+                    viewModel.submitCustomerDetails(submission)
+                    onAdsReady(true)
                 },
                 onCycleCompleted = {
                     if (activity != null) {
