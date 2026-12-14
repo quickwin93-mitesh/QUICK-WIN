@@ -22,7 +22,7 @@ object QuickWinAdManager {
     }
 
     fun showGoAds(activity: Activity, onFinished: (Boolean) -> Unit) {
-        showUnitySequence(activity, adCount = 3, onFinished = onFinished)
+        showUnitySequence(activity, adCount = 1, onFinished = onFinished)
     }
 
     fun showTaskTransitionAds(activity: Activity, onFinished: (Boolean) -> Unit) {
@@ -30,7 +30,7 @@ object QuickWinAdManager {
     }
 
     fun showSubmitAds(activity: Activity, onFinished: (Boolean) -> Unit) {
-        showUnitySequence(activity, adCount = 4, onFinished = onFinished)
+        showUnitySequence(activity, adCount = 2, onFinished = onFinished)
     }
 
     @Suppress("DEPRECATION")
