@@ -7,6 +7,9 @@ import com.example.ui.components.QuickWinAdManager
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -195,8 +198,6 @@ fun QuickWinNavHost(
                             transitionAdsCompleted = shown
                             if (!shown) Toast.makeText(activity, "3 Unity ads could not be completed. Please retry.", Toast.LENGTH_SHORT).show()
                         }
-                    } else {
-                        Toast.makeText(context, "Ads require an active app session. Please try again.", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
