@@ -63,7 +63,6 @@ import com.example.R
 import com.example.data.model.QuickWinConstants
 import com.example.data.model.UserProfile
 import com.example.ui.components.DemoPrototypeBanner
-import com.example.ui.components.QuickWinBannerAd
 import com.example.ui.components.QuickWinDrawerContent
 import com.example.ui.navigation.QuickWinRoutes
 import com.example.ui.theme.EmeraldBright
@@ -218,9 +217,6 @@ fun HomeScreen(
                     }
 
                     DemoPrototypeBanner()
-
-                    // Persistent, non-intrusive Unity banner on the Home screen.
-                    QuickWinBannerAd()
 
                     // Wallet Hero Card (showing 0 Coins for new users)
                     Surface(
