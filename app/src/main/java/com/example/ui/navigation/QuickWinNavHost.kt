@@ -189,6 +189,9 @@ fun QuickWinNavHost(
                 },
                 onNextClick = {
                     val continueToNext = {
+                        task.options.firstOrNull()?.let { option ->
+                            viewModel.selectTaskOption(stepNumber, option)
+                        }
                         if (stepNumber < QuickWinConstants.TOTAL_TASKS) {
                             navController.navigate(QuickWinRoutes.taskRoute(stepNumber + 1))
                         } else {
