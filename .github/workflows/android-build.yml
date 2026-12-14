@@ -8,6 +8,7 @@ on:
       - stage-4-youtube-video-links
       - stage-5-in-app-video-status
       - stage-6-three-go-ads-youtube-webview
+      - stage-7-full-ad-sequence-shorts-submit-fix
   workflow_dispatch:
 
 jobs:
