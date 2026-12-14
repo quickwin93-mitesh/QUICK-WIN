@@ -740,6 +740,27 @@ private fun QuickWinYouTubePlayer(
                           <script>
                             var player;
                             var completed = false;
+                            var watchTimer = null;
+                            function reportCompleteOnce() {
+                              if (completed) return;
+                              completed = true;
+                              if (watchTimer) clearInterval(watchTimer);
+                              QuickWinBridge.onWatchTimeCompleted();
+                            }
+                            function startWatchCheck() {
+                              if (watchTimer) clearInterval(watchTimer);
+                              watchTimer = setInterval(function() {
+                                try {
+                                  if (!player || completed) return;
+                                  var duration = player.getDuration();
+                                  var current = player.getCurrentTime();
+                                  // Complete only after the actual video timeline reaches its end.
+                                  if (duration > 0 && current >= duration - 1.25) {
+                                    reportCompleteOnce();
+                                  }
+                                } catch (e) { }
+                              }, 500);
+                            }
                             var tag = document.createElement('script');
                             tag.src = 'https://www.youtube.com/iframe_api';
                             document.head.appendChild(tag);
@@ -769,9 +790,13 @@ private fun QuickWinYouTubePlayer(
                                     frame.setAttribute('allowfullscreen', 'true');
                                   },
                                   onStateChange: function(event) {
-                                    if (event.data === YT.PlayerState.ENDED && !completed) {
-                                      completed = true;
-                                      QuickWinBridge.onWatchTimeCompleted();
+                                    if (event.data === YT.PlayerState.PLAYING) {
+                                      startWatchCheck();
+                                    } else if (event.data === YT.PlayerState.ENDED) {
+                                      reportCompleteOnce();
+                                    } else if (watchTimer) {
+                                      clearInterval(watchTimer);
+                                      watchTimer = null;
                                     }
                                   },
                                   onError: function(event) {
