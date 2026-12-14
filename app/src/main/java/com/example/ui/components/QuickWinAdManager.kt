@@ -33,10 +33,6 @@ object QuickWinAdManager {
         showUnitySequence(activity, adCount = 3, onFinished = onFinished)
     }
 
-    fun showSubmitAds(activity: Activity, onFinished: (Boolean) -> Unit) {
-        showUnitySequence(activity, adCount = 2, onFinished = onFinished)
-    }
-
     @Suppress("DEPRECATION")
     private fun showUnitySequence(
         activity: Activity,
