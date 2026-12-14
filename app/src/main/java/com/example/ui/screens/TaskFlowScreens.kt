@@ -98,17 +98,14 @@ fun SequentialTaskScreen(
     onPreviousClick: () -> Unit,
     onNextClick: () -> Unit,
     onBackClick: () -> Unit,
-    transitionAdsCompleted: Boolean,
-    transitionAdsLoading: Boolean,
-    onRetryTransitionAds: () -> Unit
+    completedTaskAds: Int,
+    taskAdLoading: Boolean,
+    onStartTaskAd: (Int) -> Unit
 ) {
     var videoCompleted by rememberSaveable(task.stepNumber) { mutableStateOf(false) }
     val totalSteps = QuickWinConstants.TOTAL_TASKS
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
-
-    LaunchedEffect(videoCompleted) {
-        if (videoCompleted) onRetryTransitionAds()
-    }
+    val allTaskAdsCompleted = completedTaskAds >= 4
 
     Scaffold(
         containerColor = NavyDeep,
@@ -272,7 +269,7 @@ fun SequentialTaskScreen(
                         }
 
                         Text(
-                            text = "Watch the complete video, then complete 3 ads to unlock the next task.",
+                            text = "Watch at least 35 seconds of the video, then complete all 4 ads below in order to unlock the next task.",
                             style = MaterialTheme.typography.bodySmall,
                             color = SlateMuted
                         )
@@ -280,27 +277,27 @@ fun SequentialTaskScreen(
                         TaskRequirementStatus(
                             label = "Video Status",
                             complete = videoCompleted,
-                            waitingText = "Watch the complete video until it ends"
-                        )
-                        TaskRequirementStatus(
-                            label = "Next Task Status",
-                            complete = transitionAdsCompleted,
-                            waitingText = if (!videoCompleted) "Unlocks after the video finishes" else if (transitionAdsLoading) "Showing 3 ads..." else "Complete 3 ads to unlock"
+                            waitingText = "Watch 35 seconds of active video playback"
                         )
                     }
                 }
 
-                QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
-
                 Spacer(modifier = Modifier.height(4.dp))
 
-                if (videoCompleted && !transitionAdsCompleted) {
-                    EmeraldPrimaryButton(
-                        text = if (transitionAdsLoading) "Showing Ads..." else "Retry 3 Ads",
-                        onClick = onRetryTransitionAds,
-                        enabled = !transitionAdsLoading,
-                        icon = Icons.Rounded.TaskAlt,
-                        testTag = "retry_task_ads_button"
+                Text(
+                    text = "Complete the 4 ads in order",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = PureWhite,
+                    fontWeight = FontWeight.SemiBold
+                )
+                for (adIndex in 0 until 4) {
+                    TaskAdStepBox(
+                        adNumber = adIndex + 1,
+                        completed = adIndex < completedTaskAds,
+                        active = videoCompleted && adIndex == completedTaskAds && !taskAdLoading,
+                        loading = videoCompleted && adIndex == completedTaskAds && taskAdLoading,
+                        enabled = videoCompleted && adIndex == completedTaskAds && !taskAdLoading,
+                        onClick = { onStartTaskAd(adIndex) }
                     )
                 }
 
@@ -326,7 +323,7 @@ fun SequentialTaskScreen(
                                 "Continue to Form"
                             },
                             onClick = onNextClick,
-                            enabled = videoCompleted && transitionAdsCompleted,
+                            enabled = videoCompleted && allTaskAdsCompleted,
                             icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             testTag = "task_next_button"
                         )
@@ -335,7 +332,7 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = if (!videoCompleted) "Play the complete video with sound to start the 3 ads." else "Complete all 3 ads to unlock the next step.",
+                        text = if (!videoCompleted) "Watch 35 seconds of active video playback to unlock Ad 1." else "Complete all 4 ads in order to unlock the next step.",
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
@@ -633,6 +630,68 @@ fun CustomerDetailsFormScreen(
     }
 }
 
+
+@Composable
+private fun TaskAdStepBox(
+    adNumber: Int,
+    completed: Boolean,
+    active: Boolean,
+    loading: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val highlighted = completed || active
+    Surface(
+        color = if (highlighted) EmeraldContainer else NavySurface,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(
+            1.dp,
+            if (highlighted) EmeraldPrimary else NavyBorder
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(14.dp)
+        ) {
+            Icon(
+                imageVector = if (completed) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                contentDescription = null,
+                tint = if (highlighted) EmeraldGlow else SlateMuted
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Ad $adNumber",
+                    color = if (highlighted) EmeraldGlow else PureWhite,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = when {
+                        completed -> "Completed"
+                        loading -> "Loading and showing ad..."
+                        active -> "Tap to watch this ad"
+                        !active && adNumber == 1 -> "Unlocks after 35-second video"
+                        else -> "Complete the previous ad first"
+                    },
+                    color = if (highlighted) EmeraldGlow else SlateLight,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            if (enabled || loading) {
+                Text(
+                    text = if (loading) "Please wait" else "WATCH",
+                    color = EmeraldGlow,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun TaskRequirementStatus(
