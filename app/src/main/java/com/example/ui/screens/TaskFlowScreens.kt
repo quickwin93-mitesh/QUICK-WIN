@@ -665,7 +665,7 @@ private fun TaskAdStepBox(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Ad $adNumber",
+                    text = "Watch Ad $adNumber",
                     color = if (highlighted) EmeraldGlow else PureWhite,
                     fontWeight = FontWeight.SemiBold
                 )
