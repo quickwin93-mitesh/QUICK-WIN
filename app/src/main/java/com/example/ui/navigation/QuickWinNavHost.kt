@@ -106,8 +106,21 @@ fun QuickWinNavHost(
                 walletCoins = walletCoins,
                 completedCycles = completedCycles,
                 onStartTasksClick = {
-                    viewModel.resetTaskSession()
-                    navController.navigate(QuickWinRoutes.taskRoute(1))
+                    val startTaskOne = {
+                        runCatching {
+                            viewModel.resetTaskSession()
+                            navController.navigate(QuickWinRoutes.taskRoute(1)) {
+                                launchSingleTop = true
+                            }
+                        }.onFailure { error ->
+                            android.util.Log.e("QuickWinFlow", "Unable to open Task 1", error)
+                        }
+                    }
+                    if (activity != null) {
+                        QuickWinAdManager.showTaskTransitionAd(activity, startTaskOne)
+                    } else {
+                        startTaskOne()
+                    }
                 },
                 onOpenWalletClick = {
                     navController.navigate(QuickWinRoutes.WALLET)
