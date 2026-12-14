@@ -32,7 +32,6 @@ import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.PinDrop
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.TaskAlt
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -41,8 +40,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -267,7 +266,7 @@ fun SequentialTaskScreen(
                         }
 
                         Text(
-                            text = "Ads are optional and do not control task completion.",
+                            text = "Complete the required ads after each task to continue.",
                             style = MaterialTheme.typography.bodySmall,
                             color = SlateMuted
                         )
@@ -336,11 +335,12 @@ fun SequentialTaskScreen(
 fun CustomerDetailsFormScreen(
     user: UserProfile?,
     feedback: UiActionFeedback,
-    onSubmitForm: (CustomerDetailsSubmission) -> Unit,
-    onDismissSuccessToHome: () -> Unit,
-    onDismissSuccessToWallet: () -> Unit,
+    onSubmitForm: (CustomerDetailsSubmission, (Boolean) -> Unit) -> Unit,
+    onCycleCompleted: () -> Unit,
     onBackClick: () -> Unit
 ) {
+    var isSubmitting by rememberSaveable { mutableStateOf(false) }
+    var submitAdError by rememberSaveable { mutableStateOf<String?>(null) }
     var fullName by rememberSaveable { mutableStateOf(user?.fullName.orEmpty()) }
     var mobileNumber by rememberSaveable { mutableStateOf(user?.mobileNumber.orEmpty()) }
     var address by rememberSaveable { mutableStateOf(user?.address.orEmpty()) }
@@ -355,6 +355,12 @@ fun CustomerDetailsFormScreen(
     var pinError by remember { mutableStateOf<String?>(null) }
     var upiError by remember { mutableStateOf<String?>(null) }
 
+    LaunchedEffect(feedback) {
+        if (feedback is UiActionFeedback.Success) {
+            onCycleCompleted()
+        }
+    }
+
     fun validateAndSubmit() {
         val cleanMobile = mobileNumber.filter { it.isDigit() }
         val cleanPin = pinCode.filter { it.isDigit() }
@@ -366,7 +372,11 @@ fun CustomerDetailsFormScreen(
         pinError = if (cleanPin.length != 6) "Enter 6-digit PIN code" else null
         upiError = if (cleanUpi.length != 10) "Enter 10-digit UPI mobile number" else null
 
-        if (listOf(nameError, mobileError, addressError, pinError, upiError).all { it == null } && confirmedDemo) {
+        if (listOf(nameError, mobileError, addressError, pinError, upiError).all { it == null } &&
+            confirmedDemo && !isSubmitting
+        ) {
+            submitAdError = null
+            isSubmitting = true
             onSubmitForm(
                 CustomerDetailsSubmission(
                     fullName = fullName.trim(),
@@ -376,53 +386,13 @@ fun CustomerDetailsFormScreen(
                     upiMobileNumber = cleanUpi,
                     remarks = remarks.trim()
                 )
-            )
-        }
-    }
-
-    if (feedback is UiActionFeedback.Success) {
-        AlertDialog(
-            onDismissRequest = onDismissSuccessToHome,
-            containerColor = NavyCard,
-            titleContentColor = PureWhite,
-            textContentColor = SlateLight,
-            icon = {
-                Icon(
-                    imageVector = Icons.Rounded.TaskAlt,
-                    contentDescription = null,
-                    tint = EmeraldGlow,
-                    modifier = Modifier.size(40.dp)
-                )
-            },
-            title = {
-                Text(
-                    text = "Demo Form Submitted!",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-            },
-            text = {
-                Text(
-                    text = feedback.message,
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = onDismissSuccessToHome,
-                    modifier = Modifier.testTag("form_success_home_button")
-                ) {
-                    Text("Back to Home", color = EmeraldGlow, fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = onDismissSuccessToWallet,
-                    modifier = Modifier.testTag("form_success_wallet_button")
-                ) {
-                    Text("View Wallet", color = PureWhite)
+            ) { adsReady ->
+                isSubmitting = false
+                if (!adsReady) {
+                    submitAdError = "Ads are not available right now. Please try Submit again."
                 }
             }
-        )
+        }
     }
 
     Scaffold(
@@ -606,10 +576,17 @@ fun CustomerDetailsFormScreen(
                             )
                         }
 
+                        if (submitAdError != null) {
+                            Text(
+                                text = submitAdError.orEmpty(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SlateLight
+                            )
+                        }
                         EmeraldPrimaryButton(
-                            text = "Submit",
+                            text = if (isSubmitting) "Showing Ads..." else "Submit",
                             onClick = ::validateAndSubmit,
-                            enabled = confirmedDemo,
+                            enabled = confirmedDemo && !isSubmitting,
                             icon = Icons.Rounded.TaskAlt,
                             testTag = "customer_form_submit_button"
                         )
@@ -740,7 +717,7 @@ private fun QuickWinYouTubePlayer(
                             view.evaluateJavascript(watchScript, null)
                         }
                     }
-                    loadUrl("https://m.youtube.com/watch?v=$videoId")
+                    loadUrl("https://m.youtube.com/shorts/$videoId")
                 }
             },
             update = { }
