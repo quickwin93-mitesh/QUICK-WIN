@@ -10,6 +10,7 @@ on:
       - stage-6-three-go-ads-youtube-webview
       - stage-7-full-ad-sequence-shorts-submit-fix
       - stage-8-unity-only-ads
+      - stage-9-go-two-ads-youtube-actions
   workflow_dispatch:
 
 jobs:
