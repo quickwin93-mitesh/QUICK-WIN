@@ -97,7 +97,10 @@ fun SequentialTaskScreen(
     onSelectOption: (String) -> Unit,
     onPreviousClick: () -> Unit,
     onNextClick: () -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    transitionAdsCompleted: Boolean,
+    transitionAdsLoading: Boolean,
+    onRetryTransitionAds: () -> Unit
 ) {
     var videoCompleted by rememberSaveable(task.stepNumber) { mutableStateOf(false) }
     val totalSteps = QuickWinConstants.TOTAL_TASKS
@@ -265,7 +268,7 @@ fun SequentialTaskScreen(
                         }
 
                         Text(
-                            text = "Complete the required ads after each task to continue.",
+                            text = "Watch the complete video, then complete 3 ads to unlock the next task.",
                             style = MaterialTheme.typography.bodySmall,
                             color = SlateMuted
                         )
@@ -277,8 +280,8 @@ fun SequentialTaskScreen(
                         )
                         TaskRequirementStatus(
                             label = "Next Task Status",
-                            complete = videoCompleted,
-                            waitingText = "Unlocks after the complete video finishes"
+                            complete = transitionAdsCompleted,
+                            waitingText = if (!videoCompleted) "Unlocks after the video finishes" else if (transitionAdsLoading) "Showing 3 ads..." else "Complete 3 ads to unlock"
                         )
                     }
                 }
@@ -286,6 +289,16 @@ fun SequentialTaskScreen(
                 QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
 
                 Spacer(modifier = Modifier.height(4.dp))
+
+                if (videoCompleted && !transitionAdsCompleted) {
+                    EmeraldPrimaryButton(
+                        text = if (transitionAdsLoading) "Showing Ads..." else "Retry 3 Ads",
+                        onClick = onRetryTransitionAds,
+                        enabled = !transitionAdsLoading,
+                        icon = Icons.Rounded.TaskAlt,
+                        testTag = "retry_task_ads_button"
+                    )
+                }
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -309,7 +322,7 @@ fun SequentialTaskScreen(
                                 "Continue to Form"
                             },
                             onClick = onNextClick,
-                            enabled = videoCompleted,
+                            enabled = videoCompleted && transitionAdsCompleted,
                             icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             testTag = "task_next_button"
                         )
@@ -318,7 +331,7 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = "Play the complete video with sound to unlock the next step.",
+                        text = if (!videoCompleted) "Play the complete video with sound to start the 3 ads." else "Complete all 3 ads to unlock the next step.",
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
