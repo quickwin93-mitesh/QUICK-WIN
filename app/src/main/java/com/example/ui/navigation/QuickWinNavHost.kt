@@ -255,8 +255,6 @@ fun QuickWinNavHost(
                                 Toast.makeText(activity, "The next cycle needs 6 completed Unity ads. Please tap Start Next Cycle again.", Toast.LENGTH_LONG).show()
                             }
                         }
-                    } else {
-                        Toast.makeText(LocalContext.current, "Unable to verify Unity ads. Please try again.", Toast.LENGTH_SHORT).show()
                     }
                 },
                 onBackClick = {
