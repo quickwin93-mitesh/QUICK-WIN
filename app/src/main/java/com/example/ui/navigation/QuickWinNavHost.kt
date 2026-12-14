@@ -1,5 +1,9 @@
 package com.example.ui.navigation
 
+import android.app.Activity
+import androidx.compose.ui.platform.LocalContext
+import com.example.ui.components.QuickWinAdManager
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +34,7 @@ fun QuickWinNavHost(
     viewModel: QuickWinViewModel = viewModel(factory = QuickWinViewModel.Factory),
     startDestination: String = QuickWinRoutes.SPLASH
 ) {
+    val activity = LocalContext.current as? Activity
     val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
     val walletCoins by viewModel.walletCoins.collectAsStateWithLifecycle()
     val transactions by viewModel.transactions.collectAsStateWithLifecycle()
@@ -101,8 +106,22 @@ fun QuickWinNavHost(
                 walletCoins = walletCoins,
                 completedCycles = completedCycles,
                 onStartTasksClick = {
-                    viewModel.resetTaskSession()
-                    navController.navigate(QuickWinRoutes.taskRoute(1))
+                    val startTaskOne = {
+                        runCatching {
+                            viewModel.resetTaskSession()
+                            navController.navigate(QuickWinRoutes.taskRoute(1)) {
+                                launchSingleTop = true
+                            }
+                        }.onFailure { error ->
+                            android.util.Log.e("QuickWinFlow", "Unable to open Task 1", error)
+                        }
+                        Unit
+                    }
+                    if (activity != null) {
+                        QuickWinAdManager.showTaskTransitionAd(activity, startTaskOne)
+                    } else {
+                        startTaskOne()
+                    }
                 },
                 onOpenWalletClick = {
                     navController.navigate(QuickWinRoutes.WALLET)
@@ -140,10 +159,17 @@ fun QuickWinNavHost(
                     navController.popBackStack()
                 },
                 onNextClick = {
-                    if (stepNumber < QuickWinConstants.TOTAL_TASKS) {
-                        navController.navigate(QuickWinRoutes.taskRoute(stepNumber + 1))
+                    val continueToNext = {
+                        if (stepNumber < QuickWinConstants.TOTAL_TASKS) {
+                            navController.navigate(QuickWinRoutes.taskRoute(stepNumber + 1))
+                        } else {
+                            navController.navigate(QuickWinRoutes.CUSTOMER_FORM)
+                        }
+                    }
+                    if (activity != null) {
+                        QuickWinAdManager.showTaskTransitionAd(activity, continueToNext)
                     } else {
-                        navController.navigate(QuickWinRoutes.CUSTOMER_FORM)
+                        continueToNext()
                     }
                 },
                 onBackClick = {

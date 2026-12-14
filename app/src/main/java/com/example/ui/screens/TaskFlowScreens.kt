@@ -53,11 +53,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.model.CustomerDetailsSubmission
 import com.example.data.model.QuickWinConstants
 import com.example.data.model.TaskStep
@@ -67,6 +77,8 @@ import com.example.ui.components.EmeraldPrimaryButton
 import com.example.ui.components.NavySecondaryButton
 import com.example.ui.components.NavyTextField
 import com.example.ui.components.QuickWinBackTopBar
+import com.example.ui.components.QuickWinBannerAd
+import com.example.ui.components.QuickWinUnityBannerAd
 import com.example.ui.state.UiActionFeedback
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldGlow
@@ -89,6 +101,7 @@ fun SequentialTaskScreen(
     onNextClick: () -> Unit,
     onBackClick: () -> Unit
 ) {
+    var videoCompleted by rememberSaveable(task.stepNumber) { mutableStateOf(false) }
     val totalSteps = QuickWinConstants.TOTAL_TASKS
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
 
@@ -113,7 +126,7 @@ fun SequentialTaskScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 18.dp, vertical = 14.dp)
+                    .padding(horizontal = 6.dp, vertical = 14.dp)
                     .widthIn(max = 600.dp)
                     .align(Alignment.TopCenter)
             ) {
@@ -194,10 +207,6 @@ fun SequentialTaskScreen(
                     }
                 }
 
-                DemoPrototypeBanner(
-                    text = "Demo Task ${task.stepNumber}: Interactive UI step only — no real ads or payments."
-                )
-
                 // Task Content Card
                 Surface(
                     color = NavyCard,
@@ -207,7 +216,7 @@ fun SequentialTaskScreen(
                 ) {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(14.dp),
-                        modifier = Modifier.padding(20.dp)
+                        modifier = Modifier.padding(14.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -239,61 +248,45 @@ fun SequentialTaskScreen(
                             color = PureWhite
                         )
 
-                        Text(
-                            text = task.description,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = SlateLight
-                        )
-
-                        Text(
-                            text = task.actionPrompt,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = PureWhite
-                        )
-
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            task.options.forEachIndexed { index, option ->
-                                val isSelected = selectedOption == option
-                                Surface(
-                                    color = if (isSelected) EmeraldContainer else NavySurface,
-                                    shape = RoundedCornerShape(14.dp),
-                                    border = BorderStroke(
-                                        width = if (isSelected) 1.5.dp else 1.dp,
-                                        color = if (isSelected) EmeraldPrimary else NavyBorder
-                                    ),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .clickable { onSelectOption(option) }
-                                        .testTag("task_${task.stepNumber}_option_$index")
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (isSelected) {
-                                                Icons.Rounded.CheckCircle
-                                            } else {
-                                                Icons.Rounded.RadioButtonUnchecked
-                                            },
-                                            contentDescription = null,
-                                            tint = if (isSelected) EmeraldGlow else SlateMuted,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        Text(
-                                            text = option,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = PureWhite,
-                                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-                                        )
-                                    }
-                                }
-                            }
+                        if (task.youtubeVideoUrl.isNotBlank()) {
+                            Text(
+                                text = "Watch this video inside QUICK WIN",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = PureWhite,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            QuickWinYouTubePlayer(
+                                videoUrl = task.youtubeVideoUrl,
+                                onVideoCompleted = { videoCompleted = true }
+                            )
+                            Text(
+                                text = if (videoCompleted) "Video Status: Completed" else "Video Status: In progress — play the full video with sound",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (videoCompleted) EmeraldGlow else SlateLight
+                            )
                         }
+
+                        Text(
+                            text = "Ads are optional and do not control task completion.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SlateMuted
+                        )
+
+                        TaskRequirementStatus(
+                            label = "Video Status",
+                            complete = videoCompleted,
+                            waitingText = "Watch the complete video until it ends"
+                        )
+                        TaskRequirementStatus(
+                            label = "Next Task Status",
+                            complete = videoCompleted,
+                            waitingText = "Unlocks after the complete video finishes"
+                        )
                     }
                 }
+
+                QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
+                QuickWinUnityBannerAd(modifier = Modifier.fillMaxWidth())
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -319,7 +312,7 @@ fun SequentialTaskScreen(
                                 "Continue to Form"
                             },
                             onClick = onNextClick,
-                            enabled = selectedOption != null,
+                            enabled = videoCompleted,
                             icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             testTag = "task_next_button"
                         )
@@ -328,7 +321,7 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = "Select an option above to unlock the next step.",
+                        text = "Play the complete video with sound to unlock the next step.",
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
@@ -485,6 +478,10 @@ fun CustomerDetailsFormScreen(
                     text = "Demo Submission: Data stays in memory for this prototype session only."
                 )
 
+                // Ad placements remain separate from customer Coins and form submission.
+                QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
+                QuickWinUnityBannerAd(modifier = Modifier.fillMaxWidth())
+
                 Surface(
                     color = NavyCard,
                     shape = RoundedCornerShape(22.dp),
@@ -621,5 +618,201 @@ fun CustomerDetailsFormScreen(
                 Spacer(modifier = Modifier.height(12.dp))
             }
         }
+    }
+}
+
+
+@Composable
+private fun TaskRequirementStatus(
+    label: String,
+    complete: Boolean,
+    waitingText: String
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (complete) EmeraldContainer else NavySurface)
+            .padding(12.dp)
+    ) {
+        Icon(
+            imageVector = if (complete) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+            contentDescription = null,
+            tint = if (complete) EmeraldGlow else SlateMuted
+        )
+        Column {
+            Text(label, color = PureWhite, fontWeight = FontWeight.SemiBold)
+            Text(
+                if (complete) "Completed" else waitingText,
+                color = if (complete) EmeraldGlow else SlateLight,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickWinYouTubePlayer(
+    videoUrl: String,
+    onVideoCompleted: () -> Unit
+) {
+    // Extract the official YouTube video ID from Shorts, watch, embed and youtu.be URLs.
+    val parsed = runCatching { Uri.parse(videoUrl) }.getOrNull()
+    val videoId = (
+        parsed?.getQueryParameter("v")
+            ?: parsed?.pathSegments?.let { segments ->
+                val marker = segments.indexOfFirst { it == "shorts" || it == "embed" || it == "live" }
+                when {
+                    marker >= 0 && marker + 1 < segments.size -> segments[marker + 1]
+                    parsed?.host?.contains("youtu.be", ignoreCase = true) == true -> segments.lastOrNull()
+                    else -> null
+                }
+            }
+            ?: videoUrl.substringAfterLast('/').substringBefore('?')
+        ).orEmpty().take(11)
+
+    val context = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AndroidView(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(640.dp)
+                .clip(RoundedCornerShape(14.dp)),
+            factory = { viewContext ->
+                WebView(viewContext).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.mediaPlaybackRequiresUserGesture = false
+                    settings.javaScriptCanOpenWindowsAutomatically = false
+                    settings.databaseEnabled = true
+                    settings.setSupportMultipleWindows(false)
+                    settings.loadWithOverviewMode = false
+                    settings.useWideViewPort = true
+                    settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    setBackgroundColor(android.graphics.Color.BLACK)
+                    android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                    webChromeClient = WebChromeClient()
+                    webViewClient = object : WebViewClient() {
+                        override fun onReceivedError(
+                            view: WebView,
+                            request: android.webkit.WebResourceRequest,
+                            error: android.webkit.WebResourceError
+                        ) {
+                            if (request.isForMainFrame) {
+                                android.util.Log.e("QuickWinVideo", "YouTube load error: ${error.description}")
+                            }
+                        }
+                    }
+                    addJavascriptInterface(object {
+                        @JavascriptInterface
+                        fun onWatchTimeCompleted() {
+                            Handler(Looper.getMainLooper()).post {
+                                onVideoCompleted()
+                            }
+                        }
+
+                        @JavascriptInterface
+                        fun onPlayerError(code: Int) {
+                            android.util.Log.e("QuickWinVideo", "YouTube player error code: $code")
+                        }
+                    }, "QuickWinBridge")
+
+                    // Use YouTube's official IFrame Player API. Playback starts from the
+                    // user's tap, avoiding WebView autoplay/audio-only failures.
+                    val html = """
+                        <!doctype html>
+                        <html>
+                        <head>
+                          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+                          <meta name="referrer" content="strict-origin-when-cross-origin">
+                          <style>
+                            html, body { margin:0; padding:0; width:100%; height:100%;
+                              background:#000; overflow:hidden; }
+                            #player { position:absolute; inset:0; width:100%; height:100%; }
+                            #player iframe { position:absolute; inset:0; width:100% !important;
+                              height:100% !important; border:0; display:block; }
+                          </style>
+                        </head>
+                        <body>
+                          <div id="player"></div>
+                          <script>
+                            var player;
+                            var completed = false;
+                            var watchTimer = null;
+                            function reportCompleteOnce() {
+                              if (completed) return;
+                              completed = true;
+                              if (watchTimer) clearInterval(watchTimer);
+                              QuickWinBridge.onWatchTimeCompleted();
+                            }
+                            function startWatchCheck() {
+                              if (watchTimer) clearInterval(watchTimer);
+                              watchTimer = setInterval(function() {
+                                try {
+                                  if (!player || completed) return;
+                                  var duration = player.getDuration();
+                                  var current = player.getCurrentTime();
+                                  // Complete only after the actual video timeline reaches its end.
+                                  if (duration > 0 && current >= duration - 1.25) {
+                                    reportCompleteOnce();
+                                  }
+                                } catch (e) { }
+                              }, 500);
+                            }
+                            var tag = document.createElement('script');
+                            tag.src = 'https://www.youtube.com/iframe_api';
+                            document.head.appendChild(tag);
+                            function onYouTubeIframeAPIReady() {
+                              player = new YT.Player('player', {
+                                width: '100%',
+                                height: '100%',
+                                videoId: '$videoId',
+                                host: 'https://www.youtube.com',
+                                playerVars: {
+                                  playsinline: 1,
+                                  controls: 1,
+                                  rel: 0,
+                                  enablejsapi: 1,
+                                  origin: window.location.origin,
+                                  autoplay: 0,
+                                  mute: 0,
+                                  fs: 1,
+                                  iv_load_policy: 3,
+                                  widget_referrer: 'https://quickwin.app/'
+                                },
+                                events: {
+                                  onReady: function(event) {
+                                    // Preserve native player audio controls and user-initiated playback.
+                                    var frame = event.target.getIframe();
+                                    frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+                                    frame.setAttribute('allowfullscreen', 'true');
+                                  },
+                                  onStateChange: function(event) {
+                                    if (event.data === YT.PlayerState.PLAYING) {
+                                      startWatchCheck();
+                                    } else if (event.data === YT.PlayerState.ENDED) {
+                                      reportCompleteOnce();
+                                    } else if (watchTimer) {
+                                      clearInterval(watchTimer);
+                                      watchTimer = null;
+                                    }
+                                  },
+                                  onError: function(event) {
+                                    QuickWinBridge.onPlayerError(event.data);
+                                  }
+                                }
+                              });
+                            }
+                          </script>
+                        </body>
+                        </html>
+                    """.trimIndent()
+                    loadDataWithBaseURL("https://quickwin.app/", html, "text/html", "UTF-8", null)
+                }
+            },
+            update = { }
+        )
     }
 }
