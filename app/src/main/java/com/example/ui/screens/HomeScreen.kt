@@ -219,7 +219,7 @@ fun HomeScreen(
 
                     DemoPrototypeBanner()
 
-                    // Persistent, non-intrusive AdMob banner on the Home screen.
+                    // Persistent, non-intrusive Unity banner on the Home screen.
                     QuickWinBannerAd()
 
                     // Wallet Hero Card (showing 0 Coins for new users)
