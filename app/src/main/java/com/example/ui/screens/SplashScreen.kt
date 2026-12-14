@@ -91,6 +91,16 @@ fun SplashScreen(
                 showWordmark = true,
                 modifier = Modifier.testTag("splash_logo")
             )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Your Effort Has a Value.",
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+                ),
+                color = EmeraldGlow,
+                textAlign = TextAlign.Center
+            )
             Spacer(modifier = Modifier.height(14.dp))
             Text(
                 text = "Sequential Task & Wallet Prototype",
