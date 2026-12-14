@@ -356,8 +356,10 @@ fun CustomerDetailsFormScreen(
     var upiError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(feedback) {
-        if (feedback is UiActionFeedback.Success) {
-            onCycleCompleted()
+        when (feedback) {
+            is UiActionFeedback.Success -> onCycleCompleted()
+            is UiActionFeedback.Error -> isSubmitting = false
+            UiActionFeedback.Idle -> Unit
         }
     }
 
@@ -387,8 +389,8 @@ fun CustomerDetailsFormScreen(
                     remarks = remarks.trim()
                 )
             ) { adsReady ->
-                isSubmitting = false
                 if (!adsReady) {
+                    isSubmitting = false
                     submitAdError = "Ads are not available right now. Please try Submit again."
                 }
             }
@@ -576,9 +578,9 @@ fun CustomerDetailsFormScreen(
                             )
                         }
 
-                        if (submitAdError != null) {
+                        if (submitAdError != null || feedback is UiActionFeedback.Error) {
                             Text(
-                                text = submitAdError.orEmpty(),
+                                text = submitAdError ?: (feedback as? UiActionFeedback.Error)?.message.orEmpty(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = SlateLight
                             )
