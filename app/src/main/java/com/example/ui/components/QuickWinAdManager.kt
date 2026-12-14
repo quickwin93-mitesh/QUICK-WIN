@@ -17,7 +17,7 @@ import com.unity3d.ads.UnityAdsShowOptions
 object QuickWinAdManager {
     private const val SEQUENCE_TIMEOUT_MS = 300_000L
 
-    fun showLoginAd(activity: Activity, onFinished: (Boolean) -> Unit) {
+    fun showSingleTaskAd(activity: Activity, onFinished: (Boolean) -> Unit) {
         showUnitySequence(activity, adCount = 1, onFinished = onFinished)
     }
 
@@ -26,7 +26,7 @@ object QuickWinAdManager {
     }
 
     fun showTaskTransitionAds(activity: Activity, onFinished: (Boolean) -> Unit) {
-        showUnitySequence(activity, adCount = 3, onFinished = onFinished)
+        showUnitySequence(activity, adCount = 4, onFinished = onFinished)
     }
 
     fun showSubmitAds(activity: Activity, onFinished: (Boolean) -> Unit) {
