@@ -667,6 +667,8 @@ private fun QuickWinYouTubePlayer(
             ?: videoUrl.substringAfterLast('/').substringBefore('?')
         ).orEmpty().take(11)
 
+    val context = LocalContext.current
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         AndroidView(
             modifier = Modifier
@@ -739,6 +741,26 @@ private fun QuickWinYouTubePlayer(
                 }
             },
             update = { }
+        )
+
+        NavySecondaryButton(
+            text = "Open in YouTube to Like, Comment & Subscribe",
+            onClick = {
+                val youtubeUrl = "https://www.youtube.com/watch?v=$videoId"
+                val youtubeAppIntent = Intent(Intent.ACTION_VIEW, Uri.parse(youtubeUrl)).apply {
+                    setPackage("com.google.android.youtube")
+                }
+                runCatching {
+                    context.startActivity(youtubeAppIntent)
+                }.onFailure {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(youtubeUrl)))
+                }
+            }
+        )
+        Text(
+            text = "Sign in to your Google account in the official YouTube app to use Like, Comment and Subscribe.",
+            style = MaterialTheme.typography.bodySmall,
+            color = SlateMuted
         )
     }
 }
