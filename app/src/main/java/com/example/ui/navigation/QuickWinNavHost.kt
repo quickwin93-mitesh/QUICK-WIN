@@ -184,6 +184,22 @@ fun QuickWinNavHost(
             val stepNumber = (backStackEntry.arguments?.getInt("stepNumber") ?: 1)
                 .coerceIn(1, QuickWinConstants.TOTAL_TASKS)
             val task = viewModel.tasks[stepNumber - 1]
+            var transitionAdsCompleted by rememberSaveable(stepNumber) { mutableStateOf(false) }
+            var transitionAdsLoading by rememberSaveable(stepNumber) { mutableStateOf(false) }
+            val startTaskAds = {
+                if (!transitionAdsCompleted && !transitionAdsLoading) {
+                    if (activity != null) {
+                        transitionAdsLoading = true
+                        QuickWinAdManager.showTaskTransitionAds(activity) { shown ->
+                            transitionAdsLoading = false
+                            transitionAdsCompleted = shown
+                            if (!shown) Toast.makeText(activity, "3 Unity ads could not be completed. Please retry.", Toast.LENGTH_SHORT).show()
+                        }
+                    } else {
+                        Toast.makeText(context, "Ads require an active app session. Please try again.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
             SequentialTaskScreen(
                 task = task,
                 selectedOption = selectedTaskAnswers[stepNumber],
@@ -193,6 +209,9 @@ fun QuickWinNavHost(
                 onPreviousClick = {
                     navController.popBackStack()
                 },
+                transitionAdsCompleted = transitionAdsCompleted,
+                transitionAdsLoading = transitionAdsLoading,
+                onRetryTransitionAds = startTaskAds,
                 onNextClick = {
                     val continueToNext = {
                         task.options.firstOrNull()?.let { option ->
@@ -204,14 +223,7 @@ fun QuickWinNavHost(
                             navController.navigate(QuickWinRoutes.CUSTOMER_FORM)
                         }
                     }
-                    if (activity != null) {
-                        QuickWinAdManager.showTaskTransitionAds(activity) { shown ->
-                            if (shown) continueToNext()
-                            else Toast.makeText(activity, "All 6 ads could not be loaded. Please tap Next again.", Toast.LENGTH_SHORT).show()
-                        }
-                    } else {
-                        continueToNext()
-                    }
+                    if (transitionAdsCompleted) continueToNext()
                 },
                 onBackClick = {
                     navController.popBackStack()
@@ -252,7 +264,7 @@ fun QuickWinNavHost(
                                     launchSingleTop = true
                                 }
                             } else {
-                                Toast.makeText(activity, "The next cycle needs 6 completed Unity ads. Please tap Start Next Cycle again.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(activity, "The next cycle needs 3 completed Unity ads. Please tap Start Next Cycle again.", Toast.LENGTH_LONG).show()
                             }
                         }
                     }
