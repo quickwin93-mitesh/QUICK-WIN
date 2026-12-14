@@ -13,98 +13,116 @@ import com.unity3d.ads.UnityAds
 import com.unity3d.ads.UnityAdsShowOptions
 
 /**
- * Shows at most one full-screen ad at a natural task transition.
- * AdMob is tried first; Unity is a fallback. A safety timeout prevents
- * a dismissed/misbehaving SDK ad from trapping the user on the same task.
+ * GO flow: attempt two Unity interstitial placements in sequence, then one
+ * AdMob interstitial. SDK fill is not guaranteed; unavailable ads are skipped.
+ * The same transition method is used between tasks to preserve the existing flow.
  */
 object QuickWinAdManager {
-    private const val TRANSITION_TIMEOUT_MS = 45_000L
+    private const val TRANSITION_TIMEOUT_MS = 180_000L
 
     fun showTaskTransitionAd(activity: Activity, onFinished: () -> Unit) {
         val handler = Handler(Looper.getMainLooper())
-        var completed = false
+        var finished = false
         fun finishOnce() {
-            if (completed) return
-            completed = true
+            if (finished) return
+            finished = true
             handler.removeCallbacksAndMessages(null)
             activity.runOnUiThread { onFinished() }
         }
         handler.postDelayed({
-            Log.e("QuickWinAds", "Task transition ad timed out; allowing task flow to continue")
+            Log.e("QuickWinAds", "Ad sequence timed out; continuing task flow")
             finishOnce()
         }, TRANSITION_TIMEOUT_MS)
 
-        val admobId = QuickWinAdConfig.ADMOB_INTERSTITIAL
-        val ad = runCatching { InterstitialAdPreloader.pollAd(admobId) }.getOrNull()
-        if (ad != null) {
+        fun showAdMob() {
+            val ad = runCatching {
+                InterstitialAdPreloader.pollAd(QuickWinAdConfig.ADMOB_INTERSTITIAL)
+            }.getOrNull()
+            if (ad == null) {
+                Log.w("QuickWinAds", "AdMob interstitial not ready; no fill available")
+                finishOnce()
+                return
+            }
             ad.adEventCallback = object : InterstitialAdEventCallback {
                 override fun onAdShowedFullScreenContent() {
-                    Log.i("QuickWinAds", "AdMob interstitial shown")
+                    Log.i("QuickWinAds", "AdMob GO interstitial shown")
                 }
                 override fun onAdImpression() {
-                    Log.i("QuickWinAds", "AdMob interstitial impression")
+                    Log.i("QuickWinAds", "AdMob GO interstitial impression")
                 }
                 override fun onAdClicked() {
-                    Log.i("QuickWinAds", "AdMob interstitial clicked")
+                    Log.i("QuickWinAds", "AdMob GO interstitial clicked")
                 }
-                override fun onAdDismissedFullScreenContent() {
-                    Log.i("QuickWinAds", "AdMob interstitial dismissed")
-                    finishOnce()
-                }
+                override fun onAdDismissedFullScreenContent() = finishOnce()
                 override fun onAdFailedToShowFullScreenContent(
                     fullScreenContentError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
                 ) {
-                    Log.e("QuickWinAds", "AdMob interstitial show failed: ${fullScreenContentError.message}")
+                    Log.e("QuickWinAds", "AdMob interstitial failed: ${fullScreenContentError.message}")
                     finishOnce()
                 }
             }
             runCatching { ad.show(activity) }.onFailure {
-                Log.e("QuickWinAds", "AdMob interstitial exception", it)
+                Log.e("QuickWinAds", "AdMob show exception", it)
                 finishOnce()
             }
-            return
         }
-        showUnityFallback(activity, ::finishOnce)
-    }
 
-    @Suppress("DEPRECATION")
-    private fun showUnityFallback(activity: Activity, onFinished: () -> Unit) {
-        if (!UnityAds.isInitialized) {
-            Log.w("QuickWinAds", "Unity not initialized; continue task flow")
-            onFinished()
-            return
-        }
-        val placement = QuickWinAdConfig.UNITY_INTERSTITIAL_PLACEMENT
-        UnityAds.load(placement, object : IUnityAdsLoadListener {
-            override fun onUnityAdsAdLoaded(placementId: String) {
-                activity.runOnUiThread {
-                    runCatching {
-                        UnityAds.show(activity, placement, UnityAdsShowOptions(), object : IUnityAdsShowListener {
-                            override fun onUnityAdsShowFailure(id: String, error: UnityAds.UnityAdsShowError, message: String) {
-                                Log.e("QuickWinAds", "Unity interstitial show failed: $error $message")
-                                onFinished()
-                            }
-                            override fun onUnityAdsShowStart(id: String) {
-                                Log.i("QuickWinAds", "Unity interstitial started")
-                            }
-                            override fun onUnityAdsShowClick(id: String) {
-                                Log.i("QuickWinAds", "Unity interstitial clicked")
-                            }
-                            override fun onUnityAdsShowComplete(id: String, state: UnityAds.UnityAdsShowCompletionState) {
-                                Log.i("QuickWinAds", "Unity interstitial completed: $state")
-                                onFinished()
-                            }
-                        })
-                    }.onFailure {
-                        Log.e("QuickWinAds", "Unity interstitial exception", it)
-                        onFinished()
+        @Suppress("DEPRECATION")
+        fun showUnityAd(index: Int) {
+            if (index >= 2) {
+                showAdMob()
+                return
+            }
+            if (!UnityAds.isInitialized) {
+                Log.w("QuickWinAds", "Unity not initialized; skipping remaining Unity ads")
+                showAdMob()
+                return
+            }
+            val placement = QuickWinAdConfig.UNITY_INTERSTITIAL_PLACEMENT
+            UnityAds.load(placement, object : IUnityAdsLoadListener {
+                override fun onUnityAdsAdLoaded(placementId: String) {
+                    activity.runOnUiThread {
+                        runCatching {
+                            UnityAds.show(activity, placement, UnityAdsShowOptions(),
+                                object : IUnityAdsShowListener {
+                                    override fun onUnityAdsShowFailure(
+                                        id: String,
+                                        error: UnityAds.UnityAdsShowError,
+                                        message: String
+                                    ) {
+                                        Log.e("QuickWinAds", "Unity ad ${index + 1} show failed: $error $message")
+                                        showUnityAd(index + 1)
+                                    }
+                                    override fun onUnityAdsShowStart(id: String) {
+                                        Log.i("QuickWinAds", "Unity GO ad ${index + 1} shown")
+                                    }
+                                    override fun onUnityAdsShowClick(id: String) {
+                                        Log.i("QuickWinAds", "Unity GO ad ${index + 1} clicked")
+                                    }
+                                    override fun onUnityAdsShowComplete(
+                                        id: String,
+                                        state: UnityAds.UnityAdsShowCompletionState
+                                    ) {
+                                        Log.i("QuickWinAds", "Unity GO ad ${index + 1} complete: $state")
+                                        showUnityAd(index + 1)
+                                    }
+                                })
+                        }.onFailure {
+                            Log.e("QuickWinAds", "Unity ad ${index + 1} exception", it)
+                            showUnityAd(index + 1)
+                        }
                     }
                 }
-            }
-            override fun onUnityAdsFailedToLoad(id: String, error: UnityAds.UnityAdsLoadError, message: String) {
-                Log.e("QuickWinAds", "Unity interstitial load failed: $error $message")
-                activity.runOnUiThread { onFinished() }
-            }
-        })
+                override fun onUnityAdsFailedToLoad(
+                    id: String,
+                    error: UnityAds.UnityAdsLoadError,
+                    message: String
+                ) {
+                    Log.e("QuickWinAds", "Unity ad ${index + 1} load failed: $error $message")
+                    activity.runOnUiThread { showUnityAd(index + 1) }
+                }
+            })
+        }
+        showUnityAd(0)
     }
 }
