@@ -1,6 +1,7 @@
 package com.example.ui.navigation
 
 import android.app.Activity
+import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import com.example.ui.components.QuickWinAdManager
 
@@ -64,9 +65,22 @@ fun QuickWinNavHost(
             LoginScreen(
                 onLoginSuccess = { mobile ->
                     viewModel.loginUser(mobile) {
-                        navController.navigate(QuickWinRoutes.HOME) {
-                            popUpTo(QuickWinRoutes.LOGIN) { inclusive = true }
-                            launchSingleTop = true
+                        val enterHome = {
+                            navController.navigate(QuickWinRoutes.HOME) {
+                                popUpTo(QuickWinRoutes.LOGIN) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                            Unit
+                        }
+                        if (activity != null) {
+                            QuickWinAdManager.showLoginAd(activity) { shown ->
+                                if (!shown) {
+                                    Toast.makeText(activity, "Unity ad is unavailable right now.", Toast.LENGTH_SHORT).show()
+                                }
+                                enterHome()
+                            }
+                        } else {
+                            enterHome()
                         }
                     }
                 },
@@ -88,9 +102,22 @@ fun QuickWinNavHost(
                         pinCode = pinCode,
                         upiMobileNumber = upiMobile
                     ) {
-                        navController.navigate(QuickWinRoutes.HOME) {
-                            popUpTo(QuickWinRoutes.LOGIN) { inclusive = true }
-                            launchSingleTop = true
+                        val enterHome = {
+                            navController.navigate(QuickWinRoutes.HOME) {
+                                popUpTo(QuickWinRoutes.LOGIN) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                            Unit
+                        }
+                        if (activity != null) {
+                            QuickWinAdManager.showLoginAd(activity) { shown ->
+                                if (!shown) {
+                                    Toast.makeText(activity, "Unity ad is unavailable right now.", Toast.LENGTH_SHORT).show()
+                                }
+                                enterHome()
+                            }
+                        } else {
+                            enterHome()
                         }
                     }
                 },
@@ -118,7 +145,9 @@ fun QuickWinNavHost(
                         Unit
                     }
                     if (activity != null) {
-                        QuickWinAdManager.showTaskTransitionAd(activity, startTaskOne)
+                        QuickWinAdManager.showGoAds(activity) { shown ->
+                            if (shown) startTaskOne() else Toast.makeText(activity, "Ads are not available. Please tap GO again.", Toast.LENGTH_SHORT).show()
+                        }
                     } else {
                         startTaskOne()
                     }
@@ -167,7 +196,10 @@ fun QuickWinNavHost(
                         }
                     }
                     if (activity != null) {
-                        QuickWinAdManager.showTaskTransitionAd(activity, continueToNext)
+                        QuickWinAdManager.showTaskTransitionAds(activity) { shown ->
+                            if (shown) continueToNext()
+                            else Toast.makeText(activity, "All 6 ads could not be loaded. Please tap Next again.", Toast.LENGTH_SHORT).show()
+                        }
                     } else {
                         continueToNext()
                     }
@@ -182,19 +214,28 @@ fun QuickWinNavHost(
             CustomerDetailsFormScreen(
                 user = currentUser,
                 feedback = cycleFeedback,
-                onSubmitForm = { submission ->
-                    viewModel.submitCustomerDetails(submission)
-                },
-                onDismissSuccessToHome = {
-                    viewModel.clearCycleFeedback()
-                    navController.navigate(QuickWinRoutes.HOME) {
-                        popUpTo(QuickWinRoutes.HOME) { inclusive = true }
-                        launchSingleTop = true
+                onSubmitForm = { submission, onAdsReady ->
+                    val submitAfterAds = {
+                        viewModel.submitCustomerDetails(submission)
+                        onAdsReady(true)
+                        Unit
+                    }
+                    if (activity != null) {
+                        QuickWinAdManager.showSubmitAds(activity) { shown ->
+                            if (shown) {
+                                submitAfterAds()
+                            } else {
+                                onAdsReady(false)
+                                Toast.makeText(activity, "Submit ads are not available. Please try again.", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } else {
+                        submitAfterAds()
                     }
                 },
-                onDismissSuccessToWallet = {
-                    viewModel.clearCycleFeedback()
-                    navController.navigate(QuickWinRoutes.WALLET) {
+                onCycleCompleted = {
+                    viewModel.resetTaskSession()
+                    navController.navigate(QuickWinRoutes.taskRoute(1)) {
                         popUpTo(QuickWinRoutes.HOME) { inclusive = false }
                         launchSingleTop = true
                     }
