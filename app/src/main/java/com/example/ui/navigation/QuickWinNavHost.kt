@@ -115,6 +115,7 @@ fun QuickWinNavHost(
                         }.onFailure { error ->
                             android.util.Log.e("QuickWinFlow", "Unable to open Task 1", error)
                         }
+                        Unit
                     }
                     if (activity != null) {
                         QuickWinAdManager.showTaskTransitionAd(activity, startTaskOne)
