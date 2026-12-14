@@ -18,7 +18,7 @@ object QuickWinAdManager {
     private const val SEQUENCE_TIMEOUT_MS = 300_000L
 
     fun showSingleTaskAd(activity: Activity, onFinished: (Boolean) -> Unit) {
-        showUnitySequence(activity, adCount = 1, onFinished = onFinished)
+        showUnitySequence(activity, adCount = 1, placementId = QuickWinAdConfig.UNITY_REWARDED_PLACEMENT, onFinished = onFinished)
     }
 
     fun showGoAds(activity: Activity, onFinished: (Boolean) -> Unit) {
@@ -41,6 +41,7 @@ object QuickWinAdManager {
     private fun showUnitySequence(
         activity: Activity,
         adCount: Int,
+        placementId: String = QuickWinAdConfig.UNITY_INTERSTITIAL_PLACEMENT,
         onFinished: (Boolean) -> Unit
     ) {
         val handler = Handler(Looper.getMainLooper())
@@ -73,8 +74,8 @@ object QuickWinAdManager {
             } else {
                 showStarted = false
                 val adNumber = currentAd + 1
-                val placement = QuickWinAdConfig.UNITY_INTERSTITIAL_PLACEMENT
-                Log.i("QuickWinAds", "Loading Unity interstitial $adNumber/$adCount")
+                val placement = placementId
+                Log.i("QuickWinAds", "Loading Unity ad $adNumber/$adCount from $placement")
                 UnityAds.load(placement, object : IUnityAdsLoadListener {
                     override fun onUnityAdsAdLoaded(placementId: String) {
                         activity.runOnUiThread {
@@ -91,7 +92,7 @@ object QuickWinAdManager {
                                             error: UnityAds.UnityAdsShowError,
                                             message: String
                                         ) {
-                                            Log.e("QuickWinAds", "Unity interstitial $adNumber failed to show: $error $message")
+                                            Log.e("QuickWinAds", "Unity ad $adNumber failed to show: $error $message")
                                             finish(false)
                                         }
 
