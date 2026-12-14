@@ -74,10 +74,11 @@ fun QuickWinNavHost(
                         }
                         if (activity != null) {
                             QuickWinAdManager.showLoginAd(activity) { shown ->
-                                if (!shown) {
-                                    Toast.makeText(activity, "Unity ad is unavailable right now.", Toast.LENGTH_SHORT).show()
+                                if (shown) {
+                                    enterHome()
+                                } else {
+                                    Toast.makeText(activity, "Unity ad is unavailable. Please try again.", Toast.LENGTH_SHORT).show()
                                 }
-                                enterHome()
                             }
                         } else {
                             enterHome()
@@ -111,10 +112,15 @@ fun QuickWinNavHost(
                         }
                         if (activity != null) {
                             QuickWinAdManager.showLoginAd(activity) { shown ->
-                                if (!shown) {
-                                    Toast.makeText(activity, "Unity ad is unavailable right now.", Toast.LENGTH_SHORT).show()
+                                if (shown) {
+                                    enterHome()
+                                } else {
+                                    Toast.makeText(activity, "Account created, but the Unity ad was unavailable. Please log in and try again.", Toast.LENGTH_LONG).show()
+                                    navController.navigate(QuickWinRoutes.LOGIN) {
+                                        popUpTo(QuickWinRoutes.REGISTER) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
                                 }
-                                enterHome()
                             }
                         } else {
                             enterHome()
@@ -237,10 +243,20 @@ fun QuickWinNavHost(
                     }
                 },
                 onCycleCompleted = {
-                    viewModel.resetTaskSession()
-                    navController.navigate(QuickWinRoutes.taskRoute(1)) {
-                        popUpTo(QuickWinRoutes.HOME) { inclusive = false }
-                        launchSingleTop = true
+                    if (activity != null) {
+                        QuickWinAdManager.showTaskTransitionAds(activity) { shown ->
+                            if (shown) {
+                                viewModel.resetTaskSession()
+                                navController.navigate(QuickWinRoutes.taskRoute(1)) {
+                                    popUpTo(QuickWinRoutes.HOME) { inclusive = false }
+                                    launchSingleTop = true
+                                }
+                            } else {
+                                Toast.makeText(activity, "The next cycle needs 6 completed Unity ads. Please tap Start Next Cycle again.", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    } else {
+                        Toast.makeText(LocalContext.current, "Unable to verify Unity ads. Please try again.", Toast.LENGTH_SHORT).show()
                     }
                 },
                 onBackClick = {
