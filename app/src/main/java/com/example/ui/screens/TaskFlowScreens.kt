@@ -610,7 +610,7 @@ fun CustomerDetailsFormScreen(
                                 color = EmeraldGlow
                             )
                             EmeraldPrimaryButton(
-                                text = "Start Next Cycle (6 Ads)",
+                                text = "Start Next Cycle (3 Ads)",
                                 onClick = onCycleCompleted,
                                 enabled = true,
                                 icon = Icons.Rounded.TaskAlt,
