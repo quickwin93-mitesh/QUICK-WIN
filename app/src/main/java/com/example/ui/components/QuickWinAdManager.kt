@@ -36,7 +36,7 @@ object QuickWinAdManager {
     }
 
     fun showSubmitAds(activity: Activity, onFinished: (Boolean) -> Unit) {
-        showSequence(activity, unityCount = 2, admobCount = 1, onFinished = onFinished)
+        showSequence(activity, unityCount = 3, admobCount = 1, onFinished = onFinished)
     }
 
     private fun showSequence(
