@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,11 +56,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import com.example.data.model.QuickWinConstants
 import com.example.data.model.UserProfile
 import com.example.ui.components.DemoPrototypeBanner
@@ -92,6 +97,20 @@ fun HomeScreen(
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val welcomeName = user?.fullName?.trim()?.takeIf { it.isNotBlank() } ?: "Member"
+
+    DisposableEffect(welcomeName) {
+        lateinit var speaker: TextToSpeech
+        speaker = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                speaker.language = Locale.US
+                speaker.setSpeechRate(0.94f)
+                speaker.speak("Hello, " + welcomeName + "! Welcome to QUICK WIN. Your Effort Has a Value.", TextToSpeech.QUEUE_FLUSH, null, "quick_win_home_welcome")
+            }
+        }
+        onDispose { speaker.stop(); speaker.shutdown() }
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -208,6 +227,11 @@ fun HomeScreen(
                             color = PureWhite,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "Your Effort Has a Value.",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontStyle = FontStyle.Italic),
+                            color = EmeraldGlow
                         )
                         Text(
                             text = "Ready to run the 7-step QUICK WIN demo flow?",
