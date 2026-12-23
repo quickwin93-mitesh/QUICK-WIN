@@ -456,7 +456,7 @@ fun HomeScreen(
 
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
-                                text = "Tap GO to start Task 1 of 7",
+                                text = "Tap GO to resume your unfinished task or start Task 1 of a new cycle.",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = EmeraldGlow
                             )
