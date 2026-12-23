@@ -107,6 +107,7 @@ fun SequentialTaskScreen(
     task: TaskStep,
     cycleNumber: Int,
     walletBalanceCents: Int,
+    pendingRewardCents: Int,
     selectedOption: String?,
     onSelectOption: (String) -> Unit,
     onNextClick: () -> Unit,
