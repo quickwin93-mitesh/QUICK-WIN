@@ -143,13 +143,13 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "QUICK",
+                                text = QuickWinLanguage.text("QUICK"),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = PureWhite,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "WIN",
+                                text = QuickWinLanguage.text("WIN"),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = EmeraldPrimary,
                                 fontWeight = FontWeight.Bold
@@ -223,7 +223,7 @@ fun HomeScreen(
                     // Greeting Row
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "Hello, ${user?.fullName ?: "Member"}",
+                            text = QuickWinLanguage.text("Hello, ${user?.fullName ?: ")Member"}",
                             style = MaterialTheme.typography.headlineMedium,
                             color = PureWhite,
                             maxLines = 1,
@@ -320,7 +320,7 @@ fun HomeScreen(
 
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Tap to view your Dollar Wallet and transaction history",
+                                    text = QuickWinLanguage.text("Tap to view your Dollar Wallet and transaction history"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = SlateLight
                                 )
@@ -332,13 +332,13 @@ fun HomeScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = "Completed Cycles: $completedCycles",
+                                        text = QuickWinLanguage.text("Completed Cycles: $completedCycles"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = PureWhite
                                     )
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            text = "Open Wallet",
+                                            text = QuickWinLanguage.text("Open Wallet"),
                                             style = MaterialTheme.typography.labelLarge,
                                             color = EmeraldGlow
                                         )
@@ -408,7 +408,7 @@ fun HomeScreen(
                                             .border(1.dp, NavyBorder, RoundedCornerShape(8.dp))
                                     ) {
                                         Text(
-                                            text = "T$step",
+                                            text = QuickWinLanguage.text("T$step"),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = EmeraldGlow
                                         )
@@ -447,7 +447,7 @@ fun HomeScreen(
                                         modifier = Modifier.size(30.dp)
                                     )
                                     Text(
-                                        text = "GO",
+                                        text = QuickWinLanguage.text("GO"),
                                         style = MaterialTheme.typography.headlineLarge,
                                         color = NavyDeep,
                                         fontWeight = FontWeight.Bold
@@ -457,7 +457,7 @@ fun HomeScreen(
 
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
-                                text = "Tap GO to resume your unfinished task or start Task 1 of a new cycle.",
+                                text = QuickWinLanguage.text("Tap GO to resume your unfinished task or start Task 1 of a new cycle."),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = EmeraldGlow
                             )
@@ -498,7 +498,7 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         QuickAccessTile(
-                            title = "Terms",
+                            title = QuickWinLanguage.text("Terms"),
                             subtitle = "English & Hindi",
                             icon = Icons.Rounded.Description,
                             onClick = { onNavigateRoute(QuickWinRoutes.TERMS) },
