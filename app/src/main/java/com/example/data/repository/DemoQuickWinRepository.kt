@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.UUID
 import java.time.LocalDate
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * In-memory prototype repository using clearly labelled demo data.
@@ -33,13 +35,13 @@ class DemoQuickWinRepository : QuickWinRepository {
     private val _walletCoins = MutableStateFlow(preferences?.getInt("wallet_cents", 0) ?: 0)
     override val walletCoins: StateFlow<Int> = _walletCoins.asStateFlow()
 
-    private val _transactions = MutableStateFlow<List<DemoTransaction>>(emptyList())
+    private val _transactions = MutableStateFlow<List<DemoTransaction>>(loadTransactions())
     override val transactions: StateFlow<List<DemoTransaction>> = _transactions.asStateFlow()
 
     private val _completedCycles = MutableStateFlow(preferences?.getInt("completed_cycles", 0) ?: 0)
     override val completedCycles: StateFlow<Int> = _completedCycles.asStateFlow()
 
-    private val _sampleDataLoaded = MutableStateFlow(false)
+    private val _sampleDataLoaded = MutableStateFlow(preferences?.getBoolean("sample_data_loaded", false) ?: false)
     override val sampleDataLoaded: StateFlow<Boolean> = _sampleDataLoaded.asStateFlow()
 
     override suspend fun registerDemoUser(profile: UserProfile): Result<UserProfile> {
@@ -50,6 +52,8 @@ class DemoQuickWinRepository : QuickWinRepository {
         _completedCycles.value = 0
         _transactions.value = emptyList()
         _sampleDataLoaded.value = false
+        persistTransactions()
+        preferences?.edit()?.putBoolean("sample_data_loaded", false)?.apply()
         cycleSubmitted = false
         lastWithdrawalDate = null
         preferences?.edit()?.putString("profile_mobile", cleanProfile.mobileNumber)
@@ -68,6 +72,7 @@ class DemoQuickWinRepository : QuickWinRepository {
                 _walletCoins.value = 0
                 _completedCycles.value = 0
                 _transactions.value = emptyList()
+                persistTransactions()
                 cycleSubmitted = false
                 lastWithdrawalDate = null
                 preferences?.edit()?.putString("profile_mobile", mobileNumber)
@@ -213,6 +218,7 @@ class DemoQuickWinRepository : QuickWinRepository {
             isSampleDemo = false
         )
         _transactions.value = listOf(newTx) + _transactions.value
+        persistTransactions()
         return Result.success(reward)
     }
 
@@ -254,6 +260,7 @@ class DemoQuickWinRepository : QuickWinRepository {
             isSampleDemo = false
         )
         _transactions.value = listOf(tx) + _transactions.value
+        persistTransactions()
         return Result.success(tx)
     }
 
@@ -264,12 +271,14 @@ class DemoQuickWinRepository : QuickWinRepository {
 
     override fun toggleSampleDemoTransactions(enabled: Boolean) {
         _sampleDataLoaded.value = enabled
+        preferences?.edit()?.putBoolean("sample_data_loaded", enabled)?.apply()
         val userGenerated = _transactions.value.filterNot { it.isSampleDemo }
         _transactions.value = if (enabled) {
             userGenerated + sampleTransactions()
         } else {
             userGenerated
         }
+        persistTransactions()
     }
 
     override fun resetDemoWallet() {
@@ -278,6 +287,38 @@ class DemoQuickWinRepository : QuickWinRepository {
         preferences?.edit()?.putInt("wallet_cents", 0)?.putInt("completed_cycles", 0)?.apply()
         _transactions.value = emptyList()
         _sampleDataLoaded.value = false
+        persistTransactions()
+        preferences?.edit()?.putBoolean("sample_data_loaded", false)?.apply()
+    }
+
+    private fun loadTransactions(): List<DemoTransaction> {
+        val array = runCatching { JSONArray(preferences?.getString("transactions_json", "[]") ?: "[]") }.getOrNull() ?: return emptyList()
+        return (0 until array.length()).mapNotNull { index ->
+            runCatching {
+                val item = array.getJSONObject(index)
+                DemoTransaction(
+                    id = item.getString("id"),
+                    title = item.getString("title"),
+                    subtitle = item.getString("subtitle"),
+                    amountCoins = item.getInt("amount"),
+                    type = TransactionType.valueOf(item.getString("type")),
+                    status = TransactionStatus.valueOf(item.getString("status")),
+                    timestampLabel = item.getString("timestamp"),
+                    isSampleDemo = item.optBoolean("sample", false)
+                )
+            }.getOrNull()
+        }
+    }
+
+    private fun persistTransactions() {
+        val array = JSONArray()
+        _transactions.value.forEach { tx ->
+            array.put(JSONObject().put("id", tx.id).put("title", tx.title)
+                .put("subtitle", tx.subtitle).put("amount", tx.amountCoins)
+                .put("type", tx.type.name).put("status", tx.status.name)
+                .put("timestamp", tx.timestampLabel).put("sample", tx.isSampleDemo))
+        }
+        preferences?.edit()?.putString("transactions_json", array.toString())?.apply()
     }
 
     private fun sampleTransactions(): List<DemoTransaction> = listOf(
