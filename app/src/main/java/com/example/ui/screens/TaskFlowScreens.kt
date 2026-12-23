@@ -2,6 +2,8 @@ package com.example.ui.screens
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -588,12 +590,7 @@ fun CustomerDetailsFormScreen(
                                 textContentColor = SlateLight,
                                 title = { Text("Transfer Successful") },
                                 text = {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        CelebrationConfetti()
-                                        Text("+$0.07", style = MaterialTheme.typography.headlineLarge, color = EmeraldGlow, fontWeight = FontWeight.ExtraBold)
-                                        Text("Added to Wallet", color = PureWhite, fontWeight = FontWeight.Bold)
-                                        Text("Your next cycle starts from Task 1", color = SlateLight)
-                                    }
+                                    TransferCelebrationContent()
                                 },
                                 confirmButton = {
                                     TextButton(onClick = onCycleCompleted) {
@@ -833,5 +830,54 @@ private fun CelebrationConfetti() {
         val burstRadius = 8f + progress.value * 34f
         drawCircle(Color(0xFFFFD166).copy(alpha = 1f - progress.value), burstRadius, Offset(size.width * 0.18f, size.height * 0.34f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f))
         drawCircle(Color(0xFF56CCF2).copy(alpha = 1f - progress.value), burstRadius * 0.8f, Offset(size.width * 0.82f, size.height * 0.28f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f))
+    }
+}
+
+@Composable
+private fun TransferCelebrationContent() {
+    val amount = remember { Animatable(0f) }
+    val scale = remember { Animatable(0.72f) }
+    LaunchedEffect(Unit) {
+        scale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+        )
+        amount.animateTo(7f, animationSpec = tween(durationMillis = 1200))
+    }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF3B2B08), NavyCard, NavyCard)
+                )
+            )
+            .padding(18.dp)
+    ) {
+        CelebrationConfetti()
+        Text(
+            "TRANSFER SUCCESSFUL",
+            style = MaterialTheme.typography.titleMedium,
+            color = Color(0xFFFFD76A),
+            fontWeight = FontWeight.ExtraBold
+        )
+        Text(
+            "+${com.example.data.model.formatUsd(amount.value.toInt())}",
+            style = MaterialTheme.typography.headlineLarge,
+            color = Color(0xFFFFD76A),
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier
+                .padding(vertical = 4.dp)
+                .then(Modifier)
+        )
+        Text("Added to Wallet", color = PureWhite, fontWeight = FontWeight.Bold)
+        Text("Your next cycle starts from Task 1", color = SlateLight)
     }
 }
