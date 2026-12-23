@@ -12,6 +12,7 @@ on:
       - stage-7-full-ad-sequence-shorts-submit-fix
       - stage-8-unity-only-ads
       - stage-9-welcome-voice-submit-no-ads
+      - stage-10-dollar-wallet-cycle-resume
   workflow_dispatch:
 
 jobs:
