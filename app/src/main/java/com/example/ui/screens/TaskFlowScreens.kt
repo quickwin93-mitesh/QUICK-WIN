@@ -106,6 +106,7 @@ import com.example.ui.theme.SlateMuted
 fun SequentialTaskScreen(
     task: TaskStep,
     cycleNumber: Int,
+    walletBalanceCents: Int,
     selectedOption: String?,
     onSelectOption: (String) -> Unit,
     onNextClick: () -> Unit,
@@ -129,7 +130,7 @@ fun SequentialTaskScreen(
             textContentColor = SlateLight,
             title = { Text("Congratulations!") },
             text = {
-                Text("Task ${task.stepNumber} completed successfully. $0.01 has been added to Pending Rewards.")
+                Text("Task ${task.stepNumber} completed successfully. +${com.example.data.model.formatUsd(task.stepNumber)} has been added to Pending Rewards.")
             },
             confirmButton = {
                 TextButton(
@@ -151,7 +152,7 @@ fun SequentialTaskScreen(
                 navigationIcon = { },
                 title = {
                     Text(
-                        text = "Task ${task.stepNumber} of $totalSteps",
+                        text = "Wallet: ${com.example.data.model.formatUsd(walletBalanceCents)}",
                         color = PureWhite,
                         fontWeight = FontWeight.Bold
                     )
@@ -319,8 +320,8 @@ fun SequentialTaskScreen(
                         }
 
                         Text(
-                            text = "Task ${task.stepNumber}: ${task.title}",
-                            style = MaterialTheme.typography.headlineMedium,
+                            text = "Task ${task.stepNumber}: ${task.title}  •  " + listOf("Every step brings new opportunities.", "Stay focused and keep moving forward.", "Small efforts create big results.", "Believe in yourself and your journey.", "Consistency is the key to success.", "Keep learning, keep growing.", "Finish strong and celebrate your progress.")[task.stepNumber - 1],
+                            style = MaterialTheme.typography.titleMedium,
                             color = PureWhite
                         )
 
@@ -513,7 +514,7 @@ fun CustomerDetailsFormScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "All 7 Tasks Completed! Review your customer details below and tap Submit.",
+                            text = "All 7 Tasks Completed! Review your details and claim your reward.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = PureWhite
                         )
@@ -531,13 +532,13 @@ fun CustomerDetailsFormScreen(
                         modifier = Modifier.padding(18.dp)
                     ) {
                         Text(
-                            text = "Customer Details Form",
+                            text = "Final Details",
                             style = MaterialTheme.typography.titleLarge,
                             color = PureWhite
                         )
 
                         Text(
-                            text = "Your registration details are already on your QUICK WIN profile. You do not need to enter them again.",
+                            text = "Confirm your name and contact details. You may add an optional message.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = SlateLight
                         )
@@ -565,7 +566,7 @@ fun CustomerDetailsFormScreen(
                             )
                         } else {
                             EmeraldPrimaryButton(
-                                text = if (isSubmitting) "Please wait..." else "Submit – Transfer Your Money",
+                                text = if (isSubmitting) "Please wait..." else "Submit & Claim Reward",
                                 onClick = ::validateAndSubmit,
                                 enabled = !isSubmitting && !cycleSubmitted,
                                 icon = Icons.Rounded.TaskAlt,
