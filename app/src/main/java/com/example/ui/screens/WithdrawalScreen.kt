@@ -81,7 +81,7 @@ fun WithdrawalScreen(
     var amountError by remember { mutableStateOf<String?>(null) }
     var upiError by remember { mutableStateOf<String?>(null) }
 
-    val presetAmounts = listOf("20.00", "25.00", "50.00", "75.00", "100.00")
+    val presetAmounts = listOf("20", "25", "50", "75", "100")
 
     fun attemptSubmit() {
         val parsedAmount = coinsInput.toBigDecimalOrNull()?.let { runCatching { it.movePointRight(2).intValueExact() }.getOrNull() }
@@ -317,7 +317,7 @@ fun WithdrawalScreen(
                                 upiMobile = input.filter { it.isDigit() }.take(10)
                                 upiError = null
                             },
-                            label = "UPI Mobile Number (Demo Reference)",
+                            label = "UPI Mobile Number",
                             placeholder = "10-digit UPI mobile number",
                             leadingIcon = Icons.Rounded.PhoneAndroid,
                             errorText = upiError,
