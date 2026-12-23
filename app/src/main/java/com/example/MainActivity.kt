@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.ui.components.InternetConnectionGate
 import com.example.ui.navigation.QuickWinNavHost
+import com.example.ui.state.QuickWinLanguage
 import com.example.ui.theme.QuickWinTheme
 import com.unity3d.ads.IUnityAdsInitializationListener
 import com.unity3d.ads.UnityAds
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         QuickWinLocalStore.initialize(applicationContext)
+        QuickWinLanguage.initialize()
 
         // Initialize Unity Ads. QUICK WIN uses Unity as its only ad provider.
         @Suppress("DEPRECATION")
