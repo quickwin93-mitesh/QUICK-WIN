@@ -461,9 +461,9 @@ fun CustomerDetailsFormScreen(
                 CustomerDetailsSubmission(
                     fullName = fullName,
                     mobileNumber = mobileNumber,
-                    address = user?.address.orEmpty(),
-                    pinCode = user?.pinCode.orEmpty(),
-                    upiMobileNumber = user?.upiMobileNumber.orEmpty(),
+                    address = "",
+                    pinCode = "",
+                    upiMobileNumber = "",
                     remarks = remarks
                 )
             ) { adsReady ->
