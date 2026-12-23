@@ -22,6 +22,7 @@ interface QuickWinRepository {
     suspend fun registerDemoUser(profile: UserProfile): Result<UserProfile>
     suspend fun loginDemoUser(mobileNumber: String): Result<UserProfile>
     suspend fun logoutDemoUser()
+    fun beginNewCycle()
     fun getSequentialTasks(): List<TaskStep>
     suspend fun completeTaskCycleAndSubmitForm(submission: CustomerDetailsSubmission): Result<Int>
     suspend fun submitDemoWithdrawal(amountCoins: Int, upiMobileNumber: String): Result<DemoTransaction>
