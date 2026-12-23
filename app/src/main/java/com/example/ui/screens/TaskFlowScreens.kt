@@ -488,7 +488,7 @@ fun CustomerDetailsFormScreen(
         containerColor = NavyDeep,
         topBar = {
             QuickWinBackTopBar(
-                title = "Customer Details",
+                title = "Final Submit",
                 onBackClick = onBackClick,
                 badgeText = "FINAL STEP"
             )
