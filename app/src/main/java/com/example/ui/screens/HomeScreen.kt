@@ -234,7 +234,7 @@ fun HomeScreen(
                             color = EmeraldGlow
                         )
                         Text(
-                            text = "Ready to run the 7-step QUICK WIN demo flow?",
+                            text = "Ready to complete your 7-task QUICK WIN cycle?",
                             style = MaterialTheme.typography.bodyMedium,
                             color = SlateLight
                         )
@@ -294,7 +294,7 @@ fun HomeScreen(
                                         border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.5f))
                                     ) {
                                         Text(
-                                            text = if (walletCoins == 0) "NEW USER • DEMO" else "DEMO COINS",
+                                            text = if (walletCoins == 0) "NEW USER" else "AVAILABLE BALANCE",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = EmeraldGlow,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -309,7 +309,7 @@ fun HomeScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Text(
-                                        text = "$walletCoins Coins",
+                                        text = com.example.data.model.formatUsd(walletCoins),
                                         style = MaterialTheme.typography.displaySmall,
                                         color = PureWhite,
                                         fontWeight = FontWeight.Bold,
@@ -319,7 +319,7 @@ fun HomeScreen(
 
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Non-cash prototype balance • Tap to view Wallet & Ledger",
+                                    text = "Tap to view your Dollar Wallet and transaction history",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = SlateLight
                                 )
@@ -377,14 +377,14 @@ fun HomeScreen(
                                     tint = EmeraldGlow
                                 )
                                 Text(
-                                    text = "7-Step Task Challenge",
+                                    text = "7-Task Challenge",
                                     style = MaterialTheme.typography.titleLarge,
                                     color = PureWhite
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Complete Task 1 to Task 7 in sequence and submit the Customer Details Form to earn +${QuickWinConstants.DEMO_CYCLE_REWARD_COINS} Demo Coins.",
+                                text = "Complete all 7 tasks and submit to earn $0.07.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = SlateLight
                             )
@@ -476,7 +476,7 @@ fun HomeScreen(
                     ) {
                         QuickAccessTile(
                             title = "Withdrawal",
-                            subtitle = "50 - 5000 Coins",
+                            subtitle = "$20 - $100",
                             icon = Icons.Rounded.AccountBalanceWallet,
                             onClick = { onNavigateRoute(QuickWinRoutes.WITHDRAWAL) },
                             testTag = "quick_withdrawal_tile",
@@ -484,7 +484,7 @@ fun HomeScreen(
                         )
                         QuickAccessTile(
                             title = "History",
-                            subtitle = "Demo Ledger",
+                            subtitle = "Dollar Wallet History",
                             icon = Icons.Rounded.History,
                             onClick = { onNavigateRoute(QuickWinRoutes.TRANSACTION_HISTORY) },
                             testTag = "quick_history_tile",
