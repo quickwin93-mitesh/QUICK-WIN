@@ -389,7 +389,10 @@ fun SequentialTaskScreen(
                             } else {
                                 "Continue to Form"
                             },
-                            onClick = { showTaskCongratulations = true },
+                            onClick = {
+                                task.options.firstOrNull()?.let(onSelectOption)
+                                showTaskCongratulations = true
+                            },
                             enabled = videoCompleted && allTaskAdsCompleted,
                             icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             testTag = "task_next_button"
