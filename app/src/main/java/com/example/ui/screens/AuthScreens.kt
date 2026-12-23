@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.state.QuickWinLanguage
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -102,14 +104,14 @@ fun LoginScreen(
                 QuickWinLogoBadge(size = 76.dp, showWordmark = true)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Welcome back! Sign in to continue your demo tasks.",
+                    text = QuickWinLanguage.text("Welcome back! Sign in to continue your demo tasks."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = SlateLight,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(18.dp))
                 DemoPrototypeBanner(
-                    text = "Prototype Login: No real credentials or passwords are stored or verified."
+                    text = QuickWinLanguage.text("Prototype Login: No real credentials or passwords are stored or verified.")
                 )
                 Spacer(modifier = Modifier.height(20.dp))
 
@@ -124,7 +126,7 @@ fun LoginScreen(
                         modifier = Modifier.padding(20.dp)
                     ) {
                         Text(
-                            text = "Member Login",
+                            text = QuickWinLanguage.text("Member Login"),
                             style = MaterialTheme.typography.headlineMedium,
                             color = PureWhite
                         )
@@ -135,8 +137,8 @@ fun LoginScreen(
                                 mobileNumber = input.filter { it.isDigit() }.take(10)
                                 mobileError = null
                             },
-                            label = "Mobile Number",
-                            placeholder = "10-digit mobile number",
+                            label = QuickWinLanguage.text("Mobile Number"),
+                            placeholder = QuickWinLanguage.text("10-digit mobile number"),
                             leadingIcon = Icons.Rounded.PhoneAndroid,
                             errorText = mobileError,
                             keyboardOptions = KeyboardOptions(
@@ -152,8 +154,8 @@ fun LoginScreen(
                                 password = it
                                 passwordError = null
                             },
-                            label = "Password",
-                            placeholder = "Enter at least 6 characters",
+                            label = QuickWinLanguage.text("Password"),
+                            placeholder = QuickWinLanguage.text("Enter at least 6 characters"),
                             leadingIcon = Icons.Rounded.Lock,
                             isPassword = true,
                             errorText = passwordError,
@@ -167,13 +169,13 @@ fun LoginScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         EmeraldPrimaryButton(
-                            text = "Login",
+                            text = QuickWinLanguage.text("Login"),
                             onClick = ::attemptLogin,
                             testTag = "login_submit_button"
                         )
 
                         NavySecondaryButton(
-                            text = "Quick Fill Demo Credentials",
+                            text = QuickWinLanguage.text("Quick Fill Demo Credentials"),
                             onClick = {
                                 mobileNumber = "9876543210"
                                 password = "demopass"
@@ -191,7 +193,7 @@ fun LoginScreen(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "New to QUICK WIN?",
+                        text = QuickWinLanguage.text("New to QUICK WIN?"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = SlateLight
                     )
@@ -200,7 +202,7 @@ fun LoginScreen(
                         modifier = Modifier.testTag("go_to_register_button")
                     ) {
                         Text(
-                            text = "Create Account",
+                            text = QuickWinLanguage.text("Create Account"),
                             style = MaterialTheme.typography.labelLarge,
                             color = EmeraldGlow,
                             fontWeight = FontWeight.Bold
@@ -282,13 +284,13 @@ fun RegistrationScreen(
                 QuickWinLogoBadge(size = 64.dp, showWordmark = true)
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Create your QUICK WIN demo profile",
+                    text = QuickWinLanguage.text("Create your QUICK WIN demo profile"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = SlateLight
                 )
                 Spacer(modifier = Modifier.height(14.dp))
                 DemoPrototypeBanner(
-                    text = "Demo Prototype: Account data stays in session memory only. No real passwords stored."
+                    text = QuickWinLanguage.text("Demo Prototype: Account data stays in session memory only. No real passwords stored.")
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -303,7 +305,7 @@ fun RegistrationScreen(
                         modifier = Modifier.padding(20.dp)
                     ) {
                         Text(
-                            text = "Register Account",
+                            text = QuickWinLanguage.text("Register Account"),
                             style = MaterialTheme.typography.headlineMedium,
                             color = PureWhite
                         )
@@ -314,8 +316,8 @@ fun RegistrationScreen(
                                 fullName = it
                                 fullNameError = null
                             },
-                            label = "Full Name",
-                            placeholder = "e.g. Aarav Sharma",
+                            label = QuickWinLanguage.text("Full Name"),
+                            placeholder = QuickWinLanguage.text("e.g. Aarav Sharma"),
                             leadingIcon = Icons.Rounded.Person,
                             errorText = fullNameError,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -333,8 +335,8 @@ fun RegistrationScreen(
                                     upiError = null
                                 }
                             },
-                            label = "Mobile Number",
-                            placeholder = "10-digit mobile number",
+                            label = QuickWinLanguage.text("Mobile Number"),
+                            placeholder = QuickWinLanguage.text("10-digit mobile number"),
                             leadingIcon = Icons.Rounded.PhoneAndroid,
                             errorText = mobileError,
                             keyboardOptions = KeyboardOptions(
@@ -350,8 +352,8 @@ fun RegistrationScreen(
                                 address = it
                                 addressError = null
                             },
-                            label = "Address",
-                            placeholder = "House/Street, Locality, City",
+                            label = QuickWinLanguage.text("Address"),
+                            placeholder = QuickWinLanguage.text("House/Street, Locality, City"),
                             leadingIcon = Icons.Rounded.Home,
                             errorText = addressError,
                             singleLine = false,
@@ -366,8 +368,8 @@ fun RegistrationScreen(
                                 pinCode = input.filter { it.isDigit() }.take(6)
                                 pinError = null
                             },
-                            label = "PIN Code",
-                            placeholder = "6-digit postal PIN",
+                            label = QuickWinLanguage.text("PIN Code"),
+                            placeholder = QuickWinLanguage.text("6-digit postal PIN"),
                             leadingIcon = Icons.Rounded.PinDrop,
                             errorText = pinError,
                             keyboardOptions = KeyboardOptions(
@@ -385,8 +387,8 @@ fun RegistrationScreen(
                                     sameAsMobile = false
                                     upiError = null
                                 },
-                                label = "UPI Mobile Number",
-                                placeholder = "10-digit UPI linked mobile",
+                                label = QuickWinLanguage.text("UPI Mobile Number"),
+                                placeholder = QuickWinLanguage.text("10-digit UPI linked mobile"),
                                 leadingIcon = Icons.Rounded.AccountBalanceWallet,
                                 errorText = upiError,
                                 keyboardOptions = KeyboardOptions(
@@ -405,7 +407,7 @@ fun RegistrationScreen(
                                         upiError = null
                                     }
                                 },
-                                label = { Text("Same as Mobile Number") },
+                                label = { Text(QuickWinLanguage.text("Same as Mobile Number")) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     containerColor = NavySurface,
                                     labelColor = SlateLight,
@@ -427,8 +429,8 @@ fun RegistrationScreen(
                                 password = it
                                 passwordError = null
                             },
-                            label = "Password",
-                            placeholder = "Create a demo password (6+ chars)",
+                            label = QuickWinLanguage.text("Password"),
+                            placeholder = QuickWinLanguage.text("Create a demo password (6+ chars)"),
                             leadingIcon = Icons.Rounded.Lock,
                             isPassword = true,
                             errorText = passwordError,
@@ -442,7 +444,7 @@ fun RegistrationScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         EmeraldPrimaryButton(
-                            text = "Register & Enter Demo",
+                            text = QuickWinLanguage.text("Register & Enter Demo"),
                             onClick = ::attemptRegister,
                             testTag = "register_submit_button"
                         )
@@ -455,7 +457,7 @@ fun RegistrationScreen(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "Already registered?",
+                        text = QuickWinLanguage.text("Already registered?"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = SlateLight
                     )
@@ -464,7 +466,7 @@ fun RegistrationScreen(
                         modifier = Modifier.testTag("go_to_login_button")
                     ) {
                         Text(
-                            text = "Sign In",
+                            text = QuickWinLanguage.text("Sign In"),
                             style = MaterialTheme.typography.labelLarge,
                             color = EmeraldGlow,
                             fontWeight = FontWeight.Bold
