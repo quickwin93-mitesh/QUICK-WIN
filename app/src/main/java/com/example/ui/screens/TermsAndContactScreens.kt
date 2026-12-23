@@ -100,11 +100,11 @@ fun TermsAndConditionsScreen(
             ),
             TermsSection(
                 heading = "4. Sequential Tasks (Task 1 to Task 7)",
-                body = "Users start with 0 Coins and can tap the GO button on the Home Screen to preview seven sequential demo tasks followed by a Customer Details Form."
+                body = "New users start with a $0.00 Available Balance. Each completed task adds $0.01 to Pending Rewards. After all 7 tasks and one successful Submit, $0.07 moves to Available Balance."
             ),
             TermsSection(
                 heading = "5. Demo Withdrawal Request Limits",
-                body = "Simulated withdrawal requests accept values between a minimum of 50 Demo Coins and a maximum of 5000 Demo Coins per request, subject to your available demo balance."
+                body = "Withdrawal requests are limited to $20.00–$100.00, with a maximum of one request per calendar day. Requests require manual review. This testing build does not process live payouts."
             )
         )
     }
@@ -125,11 +125,11 @@ fun TermsAndConditionsScreen(
             ),
             TermsSection(
                 heading = "4. क्रमिक टास्क (Task 1 से Task 7)",
-                body = "नए उपयोगकर्ता 0 Coins बैलेंस से शुरुआत करते हैं और होम स्क्रीन पर GO बटन दबाकर 7 क्रमिक डेमो टास्क व ग्राहक विवरण फ़ॉर्म (Customer Details Form) का अनुभव कर सकते हैं।"
+                body = "नए उपयोगकर्ता $0.00 Available Balance से शुरुआत करते हैं। हर पूरा टास्क $0.01 Pending Rewards में जोड़ता है। सभी 7 टास्क और Submit पूरा होने पर $0.07 Available Balance में जाता है।"
             ),
             TermsSection(
                 heading = "5. डेमो निकासी अनुरोध सीमा",
-                body = "डेमो निकासी अनुरोध के लिए न्यूनतम 50 कॉइन और अधिकतम 5000 कॉइन प्रति अनुरोध की सीमा निर्धारित है, जो आपके उपलब्ध डेमो वॉलेट बैलेंस पर निर्भर करती है।"
+                body = "निकासी अनुरोध $20.00 से $100.00 तक हो सकता है और प्रति कैलेंडर दिन केवल एक अनुरोध किया जा सकता है। इस परीक्षण संस्करण में वास्तविक भुगतान नहीं होता है।"
             )
         )
     }
@@ -150,11 +150,11 @@ fun TermsAndConditionsScreen(
             ),
             TermsSection(
                 heading = "4. ક્રમબદ્ધ Tasks (Task 1 થી Task 7)",
-                body = "વપરાશકર્તા 0 Coins થી શરૂઆત કરે છે અને Home Screen પર GO બટન દબાવીને સાત ક્રમબદ્ધ ડેમો Tasks અને ત્યારબાદ Customer Details Form જોઈ શકે છે. આ પ્રક્રિયા ફક્ત પ્રોટોટાઇપના પરીક્ષણ માટે છે."
+                body = "નવા વપરાશકર્તાનું Available Balance $0.00 થી શરૂ થાય છે. દરેક પૂર્ણ Task માટે $0.01 Pending Rewards માં ઉમેરાય છે. બધા 7 Tasks અને Submit સફળ થયા પછી $0.07 Available Balance માં જાય છે."
             ),
             TermsSection(
                 heading = "5. ડેમો Withdrawal Request ની મર્યાદા",
-                body = "ડેમો Withdrawal Request માટે ઓછામાં ઓછા 50 Demo Coins અને વધુમાં વધુ 5000 Demo Coins સુધીની વિનંતી કરી શકાય છે. આ મર્યાદા ઉપલબ્ધ ડેમો વૉલેટ બેલેન્સ પર આધારિત છે."
+                body = "Withdrawal Request $20.00 થી $100.00 સુધી કરી શકાય છે અને એક કેલેન્ડર દિવસમાં માત્ર એક જ Request માન્ય છે. આ ટેસ્ટિંગ વર્ઝનમાં વાસ્તવિક ચુકવણી થતી નથી."
             )
         )
     }
