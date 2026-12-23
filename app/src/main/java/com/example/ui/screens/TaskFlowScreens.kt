@@ -93,6 +93,8 @@ import com.example.ui.components.EmeraldPrimaryButton
 import com.example.ui.components.NavySecondaryButton
 import com.example.ui.components.NavyTextField
 import com.example.ui.components.QuickWinBackTopBar
+import com.example.ui.components.QuickWinLanguagePicker
+import com.example.ui.state.QuickWinLanguage
 import com.example.ui.components.QuickWinBannerAd
 import com.example.ui.state.UiActionFeedback
 import com.example.ui.navigation.QuickWinRoutes
@@ -136,12 +138,12 @@ fun SequentialTaskScreen(
             containerColor = NavyCard,
             titleContentColor = PureWhite,
             textContentColor = SlateLight,
-            title = { Text("Congratulations!") },
+            title = { Text(QuickWinLanguage.text("Congratulations!")) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CelebrationConfetti()
                     Text("+${com.example.data.model.formatUsd(pendingRewardCents)}", style = MaterialTheme.typography.headlineLarge, color = EmeraldGlow, fontWeight = FontWeight.ExtraBold)
-                    Text("has been added to Pending Rewards.", color = SlateLight)
+                    Text(QuickWinLanguage.text("has been added to Pending Rewards."), color = SlateLight)
                 }
             },
             confirmButton = {
@@ -151,7 +153,7 @@ fun SequentialTaskScreen(
                         onNextClick()
                     }
                 ) {
-                    Text("Continue", color = EmeraldGlow, fontWeight = FontWeight.Bold)
+                    Text(QuickWinLanguage.text("Continue"), color = EmeraldGlow, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -490,7 +492,7 @@ fun CustomerDetailsFormScreen(
         containerColor = NavyDeep,
         topBar = {
             QuickWinBackTopBar(
-                title = "Final Submit",
+                title = QuickWinLanguage.text("Final Submit"),
                 onBackClick = onBackClick,
                 badgeText = "FINAL STEP"
             )
@@ -546,7 +548,7 @@ fun CustomerDetailsFormScreen(
                         modifier = Modifier.padding(18.dp)
                     ) {
                         Text(
-                            text = "Final Details",
+                            text = QuickWinLanguage.text("Final Details"),
                             style = MaterialTheme.typography.titleLarge,
                             color = PureWhite
                         )
@@ -554,21 +556,21 @@ fun CustomerDetailsFormScreen(
                         NavyTextField(
                             value = fullName,
                             onValueChange = { fullName = it },
-                            label = "Your Name",
+                            label = QuickWinLanguage.text("Your Name"),
                             placeholder = "Your registered name",
                             leadingIcon = Icons.Rounded.Person
                         )
                         NavyTextField(
                             value = mobileNumber,
                             onValueChange = { mobileNumber = it },
-                            label = "Mobile Number or Email",
+                            label = QuickWinLanguage.text("Mobile Number or Email"),
                             placeholder = "Your registered mobile number or email",
                             leadingIcon = Icons.Rounded.PhoneAndroid
                         )
                         NavyTextField(
                             value = remarks,
                             onValueChange = { remarks = it },
-                            label = "Message (Optional)",
+                            label = QuickWinLanguage.text("Message (Optional)"),
                             placeholder = "Write a message",
                             leadingIcon = Icons.Rounded.EditNote,
                             singleLine = false,
@@ -588,19 +590,19 @@ fun CustomerDetailsFormScreen(
                                 containerColor = NavyCard,
                                 titleContentColor = PureWhite,
                                 textContentColor = SlateLight,
-                                title = { Text("Transfer Successful") },
+                                title = { Text(QuickWinLanguage.text("Transfer Successful")) },
                                 text = {
                                     TransferCelebrationContent()
                                 },
                                 confirmButton = {
                                     TextButton(onClick = onCycleCompleted) {
-                                        Text("Continue to Task 1", color = EmeraldGlow, fontWeight = FontWeight.Bold)
+                                        Text(QuickWinLanguage.text("Continue to Task 1"), color = EmeraldGlow, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             )
                         } else {
                             EmeraldPrimaryButton(
-                                text = if (isSubmitting) "Please wait..." else "Submit & Claim Reward",
+                                text = QuickWinLanguage.text(if (isSubmitting) "Please wait..." else "Submit & Claim Reward"),
                                 onClick = ::validateAndSubmit,
                                 enabled = !isSubmitting && !cycleSubmitted,
                                 icon = Icons.Rounded.TaskAlt,
