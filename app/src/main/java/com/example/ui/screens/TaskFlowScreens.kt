@@ -334,13 +334,22 @@ fun SequentialTaskScreen(
                             )
                         }
 
-                        Text(
-                            text = "Task ${task.stepNumber}: ${task.title}  •  " + listOf("Every step brings new opportunities.", "Stay focused and keep moving forward.", "Small efforts create big results.", "Believe in yourself and your journey.", "Consistency is the key to success.", "Keep learning, keep growing.", "Finish strong and celebrate your progress.")[task.stepNumber - 1],
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = PureWhite,
-                            maxLines = 1,
-                            softWrap = false
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "Task ${task.stepNumber}: ${task.title}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = PureWhite,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            Text(
+                                text = listOf("Every step brings new opportunities.", "Stay focused and keep moving forward.", "Small efforts create big results.", "Believe in yourself and your journey.", "Consistency is the key to success.", "Keep learning, keep growing.", "Finish strong and celebrate your progress.")[task.stepNumber - 1],
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SlateLight,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        })
 
                         if (task.youtubeVideoUrl.isNotBlank()) {
                             Text(
