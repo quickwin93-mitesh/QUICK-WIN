@@ -186,6 +186,7 @@ fun QuickWinNavHost(
                 task = task,
                 cycleNumber = completedCycles,
                 walletBalanceCents = walletCoins,
+                pendingRewardCents = selectedTaskAnswers.size,
                 selectedOption = selectedTaskAnswers[stepNumber],
                 onSelectOption = { option ->
                     viewModel.selectTaskOption(stepNumber, option)
