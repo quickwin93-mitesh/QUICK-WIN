@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.UUID
+import java.time.LocalDate
 
 /**
  * In-memory prototype repository using clearly labelled demo data.
@@ -20,6 +21,8 @@ import java.util.UUID
 class DemoQuickWinRepository : QuickWinRepository {
 
     private var registeredSessionUser: UserProfile? = null
+    private var cycleSubmitted: Boolean = false
+    private var lastWithdrawalDate: String? = null
 
     private val _currentUser = MutableStateFlow<UserProfile?>(null)
     override val currentUser: StateFlow<UserProfile?> = _currentUser.asStateFlow()
@@ -45,6 +48,8 @@ class DemoQuickWinRepository : QuickWinRepository {
         _completedCycles.value = 0
         _transactions.value = emptyList()
         _sampleDataLoaded.value = false
+        cycleSubmitted = false
+        lastWithdrawalDate = null
         return Result.success(cleanProfile)
     }
 
@@ -75,6 +80,10 @@ class DemoQuickWinRepository : QuickWinRepository {
 
     override suspend fun logoutDemoUser() {
         _currentUser.value = null
+    }
+
+    override fun beginNewCycle() {
+        cycleSubmitted = false
     }
 
     override fun getSequentialTasks(): List<TaskStep> = listOf(
@@ -167,14 +176,16 @@ class DemoQuickWinRepository : QuickWinRepository {
             _currentUser.value = updatedProfile
         }
 
+        if (cycleSubmitted) return Result.failure(IllegalStateException("This task cycle has already been submitted."))
         val reward = QuickWinConstants.DEMO_CYCLE_REWARD_COINS
+        cycleSubmitted = true
         _walletCoins.value = _walletCoins.value + reward
         _completedCycles.value = _completedCycles.value + 1
 
         val newTx = DemoTransaction(
             id = "DEMO-TASK-${UUID.randomUUID().toString().take(6).uppercase()}",
-            title = "7-Task Demo Cycle Completed",
-            subtitle = "Demo bonus after Customer Details submission",
+            title = "7-Task Cycle Completed",
+            subtitle = "Available reward after successful cycle submission",
             amountCoins = reward,
             type = TransactionType.EARNED,
             status = TransactionStatus.DEMO_CREDITED,
@@ -198,6 +209,10 @@ class DemoQuickWinRepository : QuickWinRepository {
                 )
             )
         }
+        val today = LocalDate.now().toString()
+        if (lastWithdrawalDate == today) {
+            return Result.failure(IllegalStateException("Only one withdrawal request is allowed per calendar day."))
+        }
         if (amountCoins > _walletCoins.value) {
             return Result.failure(
                 IllegalStateException("Insufficient demo coins in your wallet.")
@@ -205,10 +220,11 @@ class DemoQuickWinRepository : QuickWinRepository {
         }
 
         _walletCoins.value = _walletCoins.value - amountCoins
+        lastWithdrawalDate = today
         val tx = DemoTransaction(
             id = "DEMO-WD-${UUID.randomUUID().toString().take(6).uppercase()}",
-            title = "Simulated Withdrawal Request",
-            subtitle = "Demo UPI Ref: $upiMobileNumber (No real payout)",
+            title = "Withdrawal Request",
+            subtitle = "UPI reference: $upiMobileNumber • Pending manual review",
             amountCoins = amountCoins,
             type = TransactionType.WITHDRAWAL,
             status = TransactionStatus.DEMO_PENDING,
