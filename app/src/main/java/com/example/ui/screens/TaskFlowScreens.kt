@@ -136,7 +136,11 @@ fun SequentialTaskScreen(
             textContentColor = SlateLight,
             title = { Text("Congratulations!") },
             text = {
-                Text("Task ${task.stepNumber} completed successfully. +${com.example.data.model.formatUsd(task.stepNumber)} has been added to Pending Rewards.")
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CelebrationConfetti()
+                    Text("+${com.example.data.model.formatUsd(pendingRewardCents)}", style = MaterialTheme.typography.headlineLarge, color = EmeraldGlow, fontWeight = FontWeight.ExtraBold)
+                    Text("has been added to Pending Rewards.", color = SlateLight)
+                }
             },
             confirmButton = {
                 TextButton(
@@ -583,7 +587,14 @@ fun CustomerDetailsFormScreen(
                                 titleContentColor = PureWhite,
                                 textContentColor = SlateLight,
                                 title = { Text("Transfer Successful") },
-                                text = { Text("$0.07 has been added to your Available Balance. Your next cycle will start from Task 1.") },
+                                text = {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        CelebrationConfetti()
+                                        Text("+$0.07", style = MaterialTheme.typography.headlineLarge, color = EmeraldGlow, fontWeight = FontWeight.ExtraBold)
+                                        Text("Added to Wallet", color = PureWhite, fontWeight = FontWeight.Bold)
+                                        Text("Your next cycle starts from Task 1", color = SlateLight)
+                                    }
+                                },
                                 confirmButton = {
                                     TextButton(onClick = onCycleCompleted) {
                                         Text("Continue to Task 1", color = EmeraldGlow, fontWeight = FontWeight.Bold)
