@@ -27,12 +27,18 @@ import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.PinDrop
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -78,6 +84,7 @@ import com.example.ui.components.NavyTextField
 import com.example.ui.components.QuickWinBackTopBar
 import com.example.ui.components.QuickWinBannerAd
 import com.example.ui.state.UiActionFeedback
+import com.example.ui.navigation.QuickWinRoutes
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldGlow
 import com.example.ui.theme.EmeraldPrimary
@@ -97,6 +104,7 @@ fun SequentialTaskScreen(
     onSelectOption: (String) -> Unit,
     onNextClick: () -> Unit,
     onBackClick: () -> Unit,
+    onMenuNavigate: (String) -> Unit,
     completedTaskAds: Int,
     taskAdLoading: Boolean,
     onStartTaskAd: (Int) -> Unit
@@ -105,14 +113,56 @@ fun SequentialTaskScreen(
     val totalSteps = QuickWinConstants.TOTAL_TASKS
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
     val allTaskAdsCompleted = completedTaskAds >= 4
+    var taskMenuExpanded by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = NavyDeep,
         topBar = {
-            QuickWinBackTopBar(
-                title = "Task ${task.stepNumber}",
-                onBackClick = onBackClick,
-                badgeText = "STEP ${task.stepNumber}/$totalSteps"
+            CenterAlignedTopAppBar(
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = PureWhite)
+                    }
+                },
+                title = {
+                    Text(
+                        text = "Task ${task.stepNumber} of $totalSteps",
+                        color = PureWhite,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                actions = {
+                    Box {
+                        IconButton(onClick = { taskMenuExpanded = true }) {
+                            Icon(Icons.Rounded.MoreVert, contentDescription = "More options", tint = PureWhite)
+                        }
+                        DropdownMenu(
+                            expanded = taskMenuExpanded,
+                            onDismissRequest = { taskMenuExpanded = false }
+                        ) {
+                            listOf(
+                                "Home Screen" to QuickWinRoutes.HOME,
+                                "Wallet" to QuickWinRoutes.WALLET,
+                                "Transfer / Withdrawal" to QuickWinRoutes.WITHDRAWAL,
+                                "Transaction History" to QuickWinRoutes.TRANSACTION_HISTORY,
+                                "Terms & Conditions" to QuickWinRoutes.TERMS,
+                                "Contact Us" to QuickWinRoutes.CONTACT
+                            ).forEach { (label, route) ->
+                                DropdownMenuItem(
+                                    text = { Text(label) },
+                                    onClick = {
+                                        taskMenuExpanded = false
+                                        onMenuNavigate(route)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = NavyDeep,
+                    titleContentColor = PureWhite
+                )
             )
         }
     ) { innerPadding ->
