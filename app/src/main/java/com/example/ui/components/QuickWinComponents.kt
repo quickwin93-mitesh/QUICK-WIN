@@ -125,13 +125,13 @@ fun QuickWinLogoBadge(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "QUICK",
+                    text = QuickWinLanguage.text("QUICK"),
                     style = MaterialTheme.typography.headlineLarge,
                     color = PureWhite,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "WIN",
+                    text = QuickWinLanguage.text("WIN"),
                     style = MaterialTheme.typography.headlineLarge,
                     color = EmeraldPrimary,
                     fontWeight = FontWeight.Bold
@@ -466,12 +466,12 @@ fun QuickWinDrawerContent(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                     ) {
                         Text(
-                            text = "Demo Wallet",
+                            text = QuickWinLanguage.text("Demo Wallet"),
                             style = MaterialTheme.typography.labelMedium,
                             color = SlateLight
                         )
                         Text(
-                            text = "$walletCoins Coins",
+                            text = QuickWinLanguage.text("$walletCoins Coins"),
                             style = MaterialTheme.typography.titleMedium,
                             color = EmeraldGlow,
                             fontWeight = FontWeight.Bold
@@ -486,31 +486,31 @@ fun QuickWinDrawerContent(
 
         val menuItems = listOf(
             DrawerMenuItem(
-                label = "Home Screen",
+                label = QuickWinLanguage.text("Home Screen"),
                 route = QuickWinRoutes.HOME,
                 icon = Icons.Rounded.Home,
                 testTag = "drawer_home"
             ),
             DrawerMenuItem(
-                label = "Withdrawal Request",
+                label = QuickWinLanguage.text("Withdrawal Request"),
                 route = QuickWinRoutes.WITHDRAWAL,
                 icon = Icons.Rounded.AccountBalanceWallet,
                 testTag = "drawer_withdrawal"
             ),
             DrawerMenuItem(
-                label = "Transaction History",
+                label = QuickWinLanguage.text("Transaction History"),
                 route = QuickWinRoutes.TRANSACTION_HISTORY,
                 icon = Icons.Rounded.History,
                 testTag = "drawer_history"
             ),
             DrawerMenuItem(
-                label = "Terms and Conditions",
+                label = QuickWinLanguage.text("Terms and Conditions"),
                 route = QuickWinRoutes.TERMS,
                 icon = Icons.Rounded.Description,
                 testTag = "drawer_terms"
             ),
             DrawerMenuItem(
-                label = "Contact Us",
+                label = QuickWinLanguage.text("Contact Us"),
                 route = QuickWinRoutes.CONTACT,
                 icon = Icons.Rounded.SupportAgent,
                 testTag = "drawer_contact"
@@ -556,7 +556,7 @@ fun QuickWinDrawerContent(
         NavigationDrawerItem(
             label = {
                 Text(
-                    text = "Sign Out (Demo)",
+                    text = QuickWinLanguage.text("Sign Out (Demo)"),
                     style = MaterialTheme.typography.titleMedium
                 )
             },
