@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.data.model.QuickWinConstants
+import com.example.QuickWinLocalStore
 import com.example.ui.screens.ContactUsScreen
 import com.example.ui.screens.CustomerDetailsFormScreen
 import com.example.ui.screens.HomeScreen
@@ -161,7 +162,7 @@ fun QuickWinNavHost(
             val stepNumber = (backStackEntry.arguments?.getInt("stepNumber") ?: 1)
                 .coerceIn(1, QuickWinConstants.TOTAL_TASKS)
             val task = viewModel.tasks[stepNumber - 1]
-            var completedTaskAds by rememberSaveable(stepNumber) { mutableStateOf(0) }
+            var completedTaskAds by rememberSaveable(stepNumber, completedCycles) { mutableStateOf(QuickWinLocalStore.preferences()?.getInt("task_${completedCycles}_${stepNumber}_ads", 0) ?: 0) }
             var taskAdLoading by rememberSaveable(stepNumber) { mutableStateOf(false) }
             val startSingleTaskAd: (Int) -> Unit = { adIndex ->
                 if (adIndex == completedTaskAds && completedTaskAds < 4 && !taskAdLoading && activity != null) {
@@ -171,6 +172,7 @@ fun QuickWinNavHost(
                             taskAdLoading = false
                             if (shown && adIndex == completedTaskAds) {
                                 completedTaskAds = (adIndex + 1).coerceAtMost(4)
+                                QuickWinLocalStore.preferences()?.edit()?.putInt("task_${completedCycles}_${stepNumber}_ads", completedTaskAds)?.apply()
                                 android.util.Log.i("QuickWinFlow", "Task $stepNumber ad ${adIndex + 1}/4 marked complete")
                             } else if (!shown) {
                                 android.util.Log.w("QuickWinFlow", "Task $stepNumber ad ${adIndex + 1}/4 not completed; keeping step locked")
@@ -182,6 +184,7 @@ fun QuickWinNavHost(
             }
             SequentialTaskScreen(
                 task = task,
+                cycleNumber = completedCycles,
                 selectedOption = selectedTaskAnswers[stepNumber],
                 onSelectOption = { option ->
                     viewModel.selectTaskOption(stepNumber, option)
