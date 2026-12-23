@@ -349,7 +349,7 @@ fun SequentialTaskScreen(
                                 maxLines = 1,
                                 softWrap = false
                             )
-                        })
+                        }
 
                         if (task.youtubeVideoUrl.isNotBlank()) {
                             Text(
