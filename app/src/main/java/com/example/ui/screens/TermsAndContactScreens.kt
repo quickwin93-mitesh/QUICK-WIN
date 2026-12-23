@@ -400,7 +400,7 @@ fun ContactUsScreen(
             },
             title = {
                 Text(
-                    "Demo Message Sent",
+                    "Message Sent",
                     style = MaterialTheme.typography.headlineMedium
                 )
             },
