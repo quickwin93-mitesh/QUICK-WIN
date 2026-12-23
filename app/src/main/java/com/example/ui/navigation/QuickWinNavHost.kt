@@ -205,9 +205,6 @@ fun QuickWinNavHost(
                     }
                     if (completedTaskAds == 4) continueToNext()
                 },
-                onBackClick = {
-                    navController.popBackStack()
-                },
                 onMenuNavigate = { route ->
                     navController.navigate(route) { launchSingleTop = true }
                 }
