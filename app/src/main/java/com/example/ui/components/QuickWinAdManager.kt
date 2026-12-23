@@ -41,6 +41,10 @@ object QuickWinAdManager {
         onFinished: (Boolean) -> Unit
     ) {
         val handler = Handler(Looper.getMainLooper())
+        if (activity.isFinishing || activity.isDestroyed) {
+            onFinished(false)
+            return
+        }
         var finished = false
         var currentAd = 0
         var showStarted = false
@@ -49,7 +53,11 @@ object QuickWinAdManager {
             if (finished) return
             finished = true
             handler.removeCallbacksAndMessages(null)
-            activity.runOnUiThread { onFinished(success) }
+            if (!activity.isFinishing && !activity.isDestroyed) {
+                activity.runOnUiThread {
+                    if (!activity.isFinishing && !activity.isDestroyed) onFinished(success)
+                }
+            }
         }
 
         handler.postDelayed({
