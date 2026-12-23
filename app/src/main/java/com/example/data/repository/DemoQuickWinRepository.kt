@@ -8,6 +8,7 @@ import com.example.data.model.TaskStep
 import com.example.data.model.TransactionStatus
 import com.example.data.model.TransactionType
 import com.example.data.model.UserProfile
+import com.example.QuickWinLocalStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,20 +22,21 @@ import java.time.LocalDate
 class DemoQuickWinRepository : QuickWinRepository {
 
     private var registeredSessionUser: UserProfile? = null
-    private var cycleSubmitted: Boolean = false
-    private var lastWithdrawalDate: String? = null
+    private val preferences get() = QuickWinLocalStore.preferences()
+    private var cycleSubmitted: Boolean = preferences?.getBoolean("cycle_submitted", false) ?: false
+    private var lastWithdrawalDate: String? = preferences?.getString("last_withdrawal_date", null)
 
     private val _currentUser = MutableStateFlow<UserProfile?>(null)
     override val currentUser: StateFlow<UserProfile?> = _currentUser.asStateFlow()
 
     // New users always start at 0 Coins as specified
-    private val _walletCoins = MutableStateFlow(0)
+    private val _walletCoins = MutableStateFlow(preferences?.getInt("wallet_cents", 0) ?: 0)
     override val walletCoins: StateFlow<Int> = _walletCoins.asStateFlow()
 
     private val _transactions = MutableStateFlow<List<DemoTransaction>>(emptyList())
     override val transactions: StateFlow<List<DemoTransaction>> = _transactions.asStateFlow()
 
-    private val _completedCycles = MutableStateFlow(0)
+    private val _completedCycles = MutableStateFlow(preferences?.getInt("completed_cycles", 0) ?: 0)
     override val completedCycles: StateFlow<Int> = _completedCycles.asStateFlow()
 
     private val _sampleDataLoaded = MutableStateFlow(false)
@@ -50,6 +52,9 @@ class DemoQuickWinRepository : QuickWinRepository {
         _sampleDataLoaded.value = false
         cycleSubmitted = false
         lastWithdrawalDate = null
+        preferences?.edit()?.putString("profile_mobile", cleanProfile.mobileNumber)
+            ?.putInt("wallet_cents", 0)?.putInt("completed_cycles", 0)
+            ?.putBoolean("cycle_submitted", false)?.remove("last_withdrawal_date")?.apply()
         return Result.success(cleanProfile)
     }
 
@@ -58,6 +63,17 @@ class DemoQuickWinRepository : QuickWinRepository {
         val user = if (existing != null && existing.mobileNumber == mobileNumber) {
             existing
         } else {
+            val savedMobile = preferences?.getString("profile_mobile", null)
+            if (savedMobile != mobileNumber) {
+                _walletCoins.value = 0
+                _completedCycles.value = 0
+                _transactions.value = emptyList()
+                cycleSubmitted = false
+                lastWithdrawalDate = null
+                preferences?.edit()?.putString("profile_mobile", mobileNumber)
+                    ?.putInt("wallet_cents", 0)?.putInt("completed_cycles", 0)
+                    ?.putBoolean("cycle_submitted", false)?.remove("last_withdrawal_date")?.apply()
+            }
             // Create an in-memory demo profile for prototype login without storing passwords
             UserProfile(
                 fullName = "Demo Member",
@@ -84,6 +100,7 @@ class DemoQuickWinRepository : QuickWinRepository {
 
     override fun beginNewCycle() {
         cycleSubmitted = false
+        preferences?.edit()?.putBoolean("cycle_submitted", false)?.apply()
     }
 
     override fun getSequentialTasks(): List<TaskStep> = listOf(
@@ -181,6 +198,9 @@ class DemoQuickWinRepository : QuickWinRepository {
         cycleSubmitted = true
         _walletCoins.value = _walletCoins.value + reward
         _completedCycles.value = _completedCycles.value + 1
+        preferences?.edit()?.putBoolean("cycle_submitted", true)
+            ?.putInt("wallet_cents", _walletCoins.value)
+            ?.putInt("completed_cycles", _completedCycles.value)?.apply()
 
         val newTx = DemoTransaction(
             id = "DEMO-TASK-${UUID.randomUUID().toString().take(6).uppercase()}",
@@ -221,6 +241,8 @@ class DemoQuickWinRepository : QuickWinRepository {
 
         _walletCoins.value = _walletCoins.value - amountCoins
         lastWithdrawalDate = today
+        preferences?.edit()?.putInt("wallet_cents", _walletCoins.value)
+            ?.putString("last_withdrawal_date", today)?.apply()
         val tx = DemoTransaction(
             id = "DEMO-WD-${UUID.randomUUID().toString().take(6).uppercase()}",
             title = "Withdrawal Request",
@@ -253,6 +275,7 @@ class DemoQuickWinRepository : QuickWinRepository {
     override fun resetDemoWallet() {
         _walletCoins.value = 0
         _completedCycles.value = 0
+        preferences?.edit()?.putInt("wallet_cents", 0)?.putInt("completed_cycles", 0)?.apply()
         _transactions.value = emptyList()
         _sampleDataLoaded.value = false
     }
