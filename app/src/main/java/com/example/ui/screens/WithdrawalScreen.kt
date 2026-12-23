@@ -81,20 +81,20 @@ fun WithdrawalScreen(
     var amountError by remember { mutableStateOf<String?>(null) }
     var upiError by remember { mutableStateOf<String?>(null) }
 
-    val presetAmounts = listOf(50, 100, 500, 1000, 5000)
+    val presetAmounts = listOf("20.00", "25.00", "50.00", "75.00", "100.00")
 
     fun attemptSubmit() {
-        val parsedAmount = coinsInput.toIntOrNull()
+        val parsedAmount = coinsInput.toBigDecimalOrNull()?.let { runCatching { it.movePointRight(2).intValueExact() }.getOrNull() }
         val cleanUpi = upiMobile.filter { it.isDigit() }
 
         amountError = when {
-            parsedAmount == null -> "Enter a valid whole number of coins"
+            parsedAmount == null -> "Enter a valid dollar amount (example: 20.00)"
             parsedAmount < QuickWinConstants.MIN_WITHDRAWAL_COINS ->
-                "Minimum withdrawal request is ${QuickWinConstants.MIN_WITHDRAWAL_COINS} coins"
+                "Minimum withdrawal request is ${com.example.data.model.formatUsd(QuickWinConstants.MIN_WITHDRAWAL_COINS)}"
             parsedAmount > QuickWinConstants.MAX_WITHDRAWAL_COINS ->
-                "Maximum withdrawal request is ${QuickWinConstants.MAX_WITHDRAWAL_COINS} coins"
+                "Maximum withdrawal request is ${com.example.data.model.formatUsd(QuickWinConstants.MAX_WITHDRAWAL_COINS)}"
             parsedAmount > walletCoins ->
-                "Insufficient demo coins (Available: $walletCoins Coins)"
+                "Insufficient Available Balance (${com.example.data.model.formatUsd(walletCoins)})"
             else -> null
         }
 
@@ -126,13 +126,13 @@ fun WithdrawalScreen(
             },
             title = {
                 Text(
-                    text = "Demo Request Logged",
+                    text = "Withdrawal Request Submitted",
                     style = MaterialTheme.typography.headlineMedium
                 )
             },
             text = {
                 Text(
-                    text = "${feedback.message}\n\nReminder: This is a UI prototype — no real money or UPI transfer is processed.",
+                    text = "${feedback.message}\n\nRequests are subject to manual review.",
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -161,7 +161,7 @@ fun WithdrawalScreen(
             QuickWinBackTopBar(
                 title = "Withdrawal Request",
                 onBackClick = onBackClick,
-                badgeText = "DEMO"
+                badgeText = "USD"
             )
         }
     ) { innerPadding ->
@@ -180,10 +180,6 @@ fun WithdrawalScreen(
                     .widthIn(max = 600.dp)
                     .align(Alignment.TopCenter)
             ) {
-                DemoPrototypeBanner(
-                    text = "Simulated Request Only: No real payments, bank transfers, or cash-redeemable rewards exist."
-                )
-
                 // Balance + Min/Max Limits Card
                 Surface(
                     color = NavyCard,
@@ -202,12 +198,12 @@ fun WithdrawalScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = "Available Demo Coins",
+                                    text = "Available Balance",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = SlateLight
                                 )
                                 Text(
-                                    text = "$walletCoins Coins",
+                                    text = com.example.data.model.formatUsd(walletCoins),
                                     style = MaterialTheme.typography.headlineLarge,
                                     color = PureWhite,
                                     fontWeight = FontWeight.Bold,
@@ -219,7 +215,7 @@ fun WithdrawalScreen(
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Text(
-                                    text = "DEMO",
+                                    text = "USD",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = EmeraldGlow,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -233,12 +229,12 @@ fun WithdrawalScreen(
                         ) {
                             LimitPill(
                                 title = "Minimum",
-                                value = "${QuickWinConstants.MIN_WITHDRAWAL_COINS} Coins",
+                                value = com.example.data.model.formatUsd(QuickWinConstants.MIN_WITHDRAWAL_COINS),
                                 modifier = Modifier.weight(1f)
                             )
                             LimitPill(
                                 title = "Maximum",
-                                value = "${QuickWinConstants.MAX_WITHDRAWAL_COINS} Coins",
+                                value = com.example.data.model.formatUsd(QuickWinConstants.MAX_WITHDRAWAL_COINS),
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -257,7 +253,7 @@ fun WithdrawalScreen(
                         modifier = Modifier.padding(18.dp)
                     ) {
                         Text(
-                            text = "Simulated Request Details",
+                            text = "Withdrawal Details",
                             style = MaterialTheme.typography.titleLarge,
                             color = PureWhite
                         )
@@ -265,11 +261,11 @@ fun WithdrawalScreen(
                         NavyTextField(
                             value = coinsInput,
                             onValueChange = { input ->
-                                coinsInput = input.filter { it.isDigit() }.take(5)
+                                coinsInput = input.filter { it.isDigit() || it == '.' }.take(6)
                                 amountError = null
                             },
-                            label = "Coins Amount (50 - 5000)",
-                            placeholder = "Enter between 50 and 5000",
+                            label = "Withdrawal Amount ($20 - $100)",
+                            placeholder = "Enter amount, e.g. 20.00",
                             leadingIcon = Icons.Rounded.MonetizationOn,
                             errorText = amountError,
                             keyboardOptions = KeyboardOptions(
@@ -280,7 +276,7 @@ fun WithdrawalScreen(
                         )
 
                         Text(
-                            text = "Quick Select (Coins)",
+                            text = "Quick Select ($)",
                             style = MaterialTheme.typography.labelMedium,
                             color = SlateLight
                         )
@@ -297,7 +293,7 @@ fun WithdrawalScreen(
                                         coinsInput = preset.toString()
                                         amountError = null
                                     },
-                                    label = { Text("$preset Coins") },
+                                    label = { Text("\$preset") },
                                     colors = FilterChipDefaults.filterChipColors(
                                         containerColor = NavySurface,
                                         labelColor = SlateLight,
@@ -349,7 +345,7 @@ fun WithdrawalScreen(
                         }
 
                         EmeraldPrimaryButton(
-                            text = "Submit Demo Request",
+                            text = "Submit Withdrawal Request",
                             onClick = ::attemptSubmit,
                             icon = Icons.Rounded.AccountBalanceWallet,
                             testTag = "withdrawal_submit_button"
