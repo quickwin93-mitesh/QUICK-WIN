@@ -112,12 +112,18 @@ fun QuickWinNavHost(
                 onStartTasksClick = {
                     val startTaskOne = {
                         runCatching {
-                            viewModel.resetTaskSession()
-                            navController.navigate(QuickWinRoutes.taskRoute(1)) {
+                            val nextTask = (selectedTaskAnswers.size + 1).coerceIn(1, QuickWinConstants.TOTAL_TASKS)
+                            val destination = if (selectedTaskAnswers.size >= QuickWinConstants.TOTAL_TASKS) {
+                                QuickWinRoutes.CUSTOMER_FORM
+                            } else {
+                                QuickWinRoutes.taskRoute(nextTask)
+                            }
+                            if (selectedTaskAnswers.isEmpty()) viewModel.resetTaskSession()
+                            navController.navigate(destination) {
                                 launchSingleTop = true
                             }
                         }.onFailure { error ->
-                            android.util.Log.e("QuickWinFlow", "Unable to open Task 1", error)
+                            android.util.Log.e("QuickWinFlow", "Unable to resume task progress", error)
                         }
                         Unit
                     }
