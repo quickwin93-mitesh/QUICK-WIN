@@ -1,6 +1,8 @@
 package com.example
 
 import android.graphics.Color
+import android.content.Context
+import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -12,6 +14,17 @@ import com.example.ui.theme.QuickWinTheme
 import com.unity3d.ads.IUnityAdsInitializationListener
 import com.unity3d.ads.UnityAds
 
+object QuickWinLocalStore {
+    private var appContext: Context? = null
+
+    fun initialize(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    fun preferences(): SharedPreferences? =
+        appContext?.getSharedPreferences("quick_win_local_state", Context.MODE_PRIVATE)
+}
+
 object QuickWinAdConfig {
     const val UNITY_GAME_ID = "800526726"
     const val UNITY_BANNER_PLACEMENT = "BP_Banner_Android"
@@ -22,6 +35,7 @@ object QuickWinAdConfig {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        QuickWinLocalStore.initialize(applicationContext)
 
         // Initialize Unity Ads. QUICK WIN uses Unity as its only ad provider.
         @Suppress("DEPRECATION")
