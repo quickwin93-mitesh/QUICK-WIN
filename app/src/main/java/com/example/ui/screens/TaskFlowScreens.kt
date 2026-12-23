@@ -109,7 +109,6 @@ fun SequentialTaskScreen(
     selectedOption: String?,
     onSelectOption: (String) -> Unit,
     onNextClick: () -> Unit,
-    onBackClick: () -> Unit,
     onMenuNavigate: (String) -> Unit,
     completedTaskAds: Int,
     taskAdLoading: Boolean,
@@ -125,11 +124,7 @@ fun SequentialTaskScreen(
         containerColor = NavyDeep,
         topBar = {
             CenterAlignedTopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = PureWhite)
-                    }
-                },
+                navigationIcon = { },
                 title = {
                     Text(
                         text = "Task ${task.stepNumber} of $totalSteps",
