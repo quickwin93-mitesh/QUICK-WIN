@@ -185,6 +185,7 @@ fun QuickWinNavHost(
             SequentialTaskScreen(
                 task = task,
                 cycleNumber = completedCycles,
+                walletBalanceCents = walletCoins,
                 selectedOption = selectedTaskAnswers[stepNumber],
                 onSelectOption = { option ->
                     viewModel.selectTaskOption(stepNumber, option)
