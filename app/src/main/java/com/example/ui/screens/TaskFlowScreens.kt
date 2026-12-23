@@ -34,12 +34,14 @@ import androidx.compose.material.icons.rounded.PinDrop
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -521,17 +523,18 @@ fun CustomerDetailsFormScreen(
                             )
                         }
                         if (cycleSubmitted) {
-                            Text(
-                                text = "Transfer Successful — $0.07 has been added to your Available Balance.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = EmeraldGlow
-                            )
-                            EmeraldPrimaryButton(
-                                text = "Start New Cycle",
-                                onClick = onCycleCompleted,
-                                enabled = true,
-                                icon = Icons.Rounded.TaskAlt,
-                                testTag = "start_next_cycle_button"
+                            AlertDialog(
+                                onDismissRequest = {},
+                                containerColor = NavyCard,
+                                titleContentColor = PureWhite,
+                                textContentColor = SlateLight,
+                                title = { Text("Transfer Successful") },
+                                text = { Text("$0.07 has been added to your Available Balance. Your next cycle will start from Task 1.") },
+                                confirmButton = {
+                                    TextButton(onClick = onCycleCompleted) {
+                                        Text("Continue to Task 1", color = EmeraldGlow, fontWeight = FontWeight.Bold)
+                                    }
+                                }
                             )
                         } else {
                             EmeraldPrimaryButton(
