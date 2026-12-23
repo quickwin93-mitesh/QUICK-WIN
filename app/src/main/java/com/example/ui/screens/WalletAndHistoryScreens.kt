@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.state.QuickWinLanguage
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -91,7 +93,7 @@ fun WalletScreen(
         containerColor = NavyDeep,
         topBar = {
             QuickWinBackTopBar(
-                title = "Dollar Wallet",
+                title = QuickWinLanguage.text("Dollar Wallet"),
                 onBackClick = onBackClick,
                 badgeText = "USD"
             )
@@ -113,7 +115,7 @@ fun WalletScreen(
                     .align(Alignment.TopCenter)
             ) {
                 Text(
-                    text = "Rewards move to Available Balance only after all 7 tasks and Submit are completed.",
+                    text = QuickWinLanguage.text("Rewards move to Available Balance only after all 7 tasks and Submit are completed."),
                     style = MaterialTheme.typography.bodySmall,
                     color = SlateLight
                 )
@@ -167,7 +169,7 @@ fun WalletScreen(
                             }
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = "AVAILABLE BALANCE",
+                                text = QuickWinLanguage.text("AVAILABLE BALANCE"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = EmeraldGlow
                             )
@@ -180,7 +182,7 @@ fun WalletScreen(
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Minimum: ${com.example.data.model.formatUsd(QuickWinConstants.MIN_WITHDRAWAL_COINS)} • Maximum: ${com.example.data.model.formatUsd(QuickWinConstants.MAX_WITHDRAWAL_COINS)}",
+                                text = QuickWinLanguage.text("Minimum: ${com.example.data.model.formatUsd(QuickWinConstants.MIN_WITHDRAWAL_COINS)} • Maximum: ${com.example.data.model.formatUsd(QuickWinConstants.MAX_WITHDRAWAL_COINS)}"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = SlateLight,
                                 textAlign = TextAlign.Center
@@ -190,7 +192,7 @@ fun WalletScreen(
                 }
 
                 WalletStatCard(
-                    label = "Pending Rewards",
+                    label = QuickWinLanguage.text("Pending Rewards"),
                     value = com.example.data.model.formatUsd(pendingCents),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -201,26 +203,26 @@ fun WalletScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     WalletStatCard(
-                        label = "Cycles Completed",
+                        label = QuickWinLanguage.text("Cycles Completed"),
                         value = "$completedCycles",
                         modifier = Modifier.weight(1f)
                     )
                     WalletStatCard(
-                        label = "Ledger Entries",
+                        label = QuickWinLanguage.text("Ledger Entries"),
                         value = "${recentTransactions.size}",
                         modifier = Modifier.weight(1f)
                     )
                 }
 
                 EmeraldPrimaryButton(
-                    text = "Withdrawal Request",
+                    text = QuickWinLanguage.text("Withdrawal Request"),
                     onClick = onWithdrawalClick,
                     icon = Icons.Rounded.AccountBalanceWallet,
                     testTag = "wallet_withdrawal_button"
                 )
 
                 NavySecondaryButton(
-                    text = "View Transaction History",
+                    text = QuickWinLanguage.text("View Transaction History"),
                     onClick = onHistoryClick,
                     icon = Icons.Rounded.History,
                     testTag = "wallet_history_button"
@@ -228,7 +230,7 @@ fun WalletScreen(
 
                 if (walletCoins > 0 || recentTransactions.isNotEmpty()) {
                     NavySecondaryButton(
-                        text = "Reset Test Wallet",
+                        text = QuickWinLanguage.text("Reset Test Wallet"),
                         onClick = onResetDemoWallet,
                         icon = Icons.Rounded.RestartAlt,
                         testTag = "wallet_reset_button"
@@ -237,7 +239,7 @@ fun WalletScreen(
 
                 if (recentTransactions.isNotEmpty()) {
                     Text(
-                        text = "Recent Activity",
+                        text = QuickWinLanguage.text("Recent Activity"),
                         style = MaterialTheme.typography.titleMedium,
                         color = PureWhite
                     )
@@ -310,7 +312,7 @@ fun TransactionHistoryScreen(
         containerColor = NavyDeep,
         topBar = {
             QuickWinBackTopBar(
-                title = "Transaction History",
+                title = QuickWinLanguage.text("Transaction History"),
                 onBackClick = onBackClick,
                 badgeText = "USD"
             )
@@ -333,7 +335,7 @@ fun TransactionHistoryScreen(
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp)
                 ) {
                     Text(
-                        text = "Dollar transaction ledger • All amounts are shown in USD.",
+                        text = QuickWinLanguage.text("Dollar transaction ledger • All amounts are shown in USD."),
                         style = MaterialTheme.typography.bodySmall,
                         color = SlateLight
                     )
@@ -352,12 +354,12 @@ fun TransactionHistoryScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Preview Sample Entries",
+                                    text = QuickWinLanguage.text("Preview Sample Entries"),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = PureWhite
                                 )
                                 Text(
-                                    text = "Populate illustrative demo records",
+                                    text = QuickWinLanguage.text("Populate illustrative demo records"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = SlateLight
                                 )
@@ -428,13 +430,13 @@ fun TransactionHistoryScreen(
                                     modifier = Modifier.size(44.dp)
                                 )
                                 Text(
-                                    text = "No Transactions Yet",
+                                    text = QuickWinLanguage.text("No Transactions Yet"),
                                     style = MaterialTheme.typography.titleLarge,
                                     color = PureWhite,
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
-                                    text = "Complete Tasks 1 to 7 and submit the cycle to see your available reward here.",
+                                    text = QuickWinLanguage.text("Complete Tasks 1 to 7 and submit the cycle to see your available reward here."),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = SlateLight,
                                     textAlign = TextAlign.Center
