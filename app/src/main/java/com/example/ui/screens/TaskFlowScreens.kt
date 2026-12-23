@@ -119,6 +119,30 @@ fun SequentialTaskScreen(
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
     val allTaskAdsCompleted = completedTaskAds >= 4
     var taskMenuExpanded by remember { mutableStateOf(false) }
+    var showTaskCongratulations by rememberSaveable(task.stepNumber, cycleNumber) { mutableStateOf(false) }
+
+    if (showTaskCongratulations) {
+        AlertDialog(
+            onDismissRequest = { showTaskCongratulations = false },
+            containerColor = NavyCard,
+            titleContentColor = PureWhite,
+            textContentColor = SlateLight,
+            title = { Text("Congratulations!") },
+            text = {
+                Text("Task ${task.stepNumber} completed successfully. $0.01 has been added to Pending Rewards.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showTaskCongratulations = false
+                        onNextClick()
+                    }
+                ) {
+                    Text("Continue", color = EmeraldGlow, fontWeight = FontWeight.Bold)
+                }
+            }
+        )
+    }
 
     Scaffold(
         containerColor = NavyDeep,
@@ -365,7 +389,7 @@ fun SequentialTaskScreen(
                             } else {
                                 "Continue to Form"
                             },
-                            onClick = onNextClick,
+                            onClick = { showTaskCongratulations = true },
                             enabled = videoCompleted && allTaskAdsCompleted,
                             icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             testTag = "task_next_button"
