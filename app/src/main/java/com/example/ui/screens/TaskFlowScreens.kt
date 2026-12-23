@@ -79,6 +79,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.model.CustomerDetailsSubmission
 import com.example.data.model.QuickWinConstants
 import com.example.data.model.TaskStep
+import com.example.QuickWinLocalStore
 import com.example.data.model.UserProfile
 import com.example.ui.components.DemoPrototypeBanner
 import com.example.ui.components.EmeraldPrimaryButton
@@ -104,6 +105,7 @@ import com.example.ui.theme.SlateMuted
 @Composable
 fun SequentialTaskScreen(
     task: TaskStep,
+    cycleNumber: Int,
     selectedOption: String?,
     onSelectOption: (String) -> Unit,
     onNextClick: () -> Unit,
@@ -113,7 +115,7 @@ fun SequentialTaskScreen(
     taskAdLoading: Boolean,
     onStartTaskAd: (Int) -> Unit
 ) {
-    var videoCompleted by rememberSaveable(task.stepNumber) { mutableStateOf(false) }
+    var videoCompleted by rememberSaveable(task.stepNumber, cycleNumber) { mutableStateOf(QuickWinLocalStore.preferences()?.getBoolean("task_${cycleNumber}_${task.stepNumber}_video", false) ?: false) }
     val totalSteps = QuickWinConstants.TOTAL_TASKS
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
     val allTaskAdsCompleted = completedTaskAds >= 4
@@ -312,7 +314,10 @@ fun SequentialTaskScreen(
                             )
                             QuickWinYouTubePlayer(
                                 videoUrl = task.youtubeVideoUrl,
-                                onVideoCompleted = { videoCompleted = true }
+                                onVideoCompleted = {
+                                    videoCompleted = true
+                                    QuickWinLocalStore.preferences()?.edit()?.putBoolean("task_${cycleNumber}_${task.stepNumber}_video", true)?.apply()
+                                }
                             )
                             Text(
                                 text = if (videoCompleted) "Video Status: Completed" else "Video Status: In progress — play the full video with sound",
