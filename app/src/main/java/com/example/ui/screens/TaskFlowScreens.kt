@@ -166,7 +166,7 @@ fun SequentialTaskScreen(
                 navigationIcon = { },
                 title = {
                     Text(
-                        text = QuickWinLanguage.text("${QuickWinLanguage.text(")Wallet")}: ${com.example.data.model.formatUsd(walletBalanceCents)}",
+                        text = "${QuickWinLanguage.text("Wallet")}: ${com.example.data.model.formatUsd(walletBalanceCents)}",
                         color = PureWhite,
                         fontWeight = FontWeight.Bold
                     )
