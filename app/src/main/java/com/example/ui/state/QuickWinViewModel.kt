@@ -9,6 +9,7 @@ import com.example.data.model.CustomerDetailsSubmission
 import com.example.data.model.DemoTransaction
 import com.example.data.model.TaskStep
 import com.example.data.model.UserProfile
+import com.example.QuickWinLocalStore
 import com.example.data.repository.DemoQuickWinRepository
 import com.example.data.repository.QuickWinRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,8 +35,22 @@ class QuickWinViewModel(
 
     val tasks: List<TaskStep> = repository.getSequentialTasks()
 
+    private fun loadSavedTaskAnswers(): Map<Int, String> {
+        val saved = QuickWinLocalStore.preferences()?.getString("completed_task_numbers", "").orEmpty()
+        return saved.split(",")
+            .mapNotNull { it.toIntOrNull() }
+            .filter { it in 1..7 }
+            .associateWith { step -> tasks.firstOrNull { it.stepNumber == step }?.options?.firstOrNull().orEmpty() }
+    }
+
+    private fun persistTaskAnswers(answers: Map<Int, String>) {
+        QuickWinLocalStore.preferences()?.edit()
+            ?.putString("completed_task_numbers", answers.keys.sorted().joinToString(","))
+            ?.apply()
+    }
+
     private val _selectedTaskAnswers =
-        MutableStateFlow<Map<Int, String>>(emptyMap())
+        MutableStateFlow<Map<Int, String>>(loadSavedTaskAnswers())
 
     val selectedTaskAnswers: StateFlow<Map<Int, String>> =
         _selectedTaskAnswers.asStateFlow()
@@ -78,6 +93,7 @@ class QuickWinViewModel(
 
             repository.registerDemoUser(profile).onSuccess {
                 _selectedTaskAnswers.value = emptyMap()
+                persistTaskAnswers(emptyMap())
                 onSuccess()
             }
         }
@@ -89,7 +105,7 @@ class QuickWinViewModel(
     ) {
         viewModelScope.launch {
             repository.loginDemoUser(mobileNumber.trim()).onSuccess {
-                _selectedTaskAnswers.value = emptyMap()
+                _selectedTaskAnswers.value = loadSavedTaskAnswers()
                 onSuccess()
             }
         }
@@ -98,7 +114,7 @@ class QuickWinViewModel(
     fun logout(onLoggedOut: () -> Unit) {
         viewModelScope.launch {
             repository.logoutDemoUser()
-            _selectedTaskAnswers.value = emptyMap()
+            _selectedTaskAnswers.value = loadSavedTaskAnswers()
             onLoggedOut()
         }
     }
@@ -115,11 +131,13 @@ class QuickWinViewModel(
 
         _selectedTaskAnswers.value =
             _selectedTaskAnswers.value + (stepNumber to option)
+        persistTaskAnswers(_selectedTaskAnswers.value)
     }
 
     fun resetTaskSession() {
         repository.beginNewCycle()
         _selectedTaskAnswers.value = emptyMap()
+        persistTaskAnswers(emptyMap())
         _cycleFeedback.value = UiActionFeedback.Idle
     }
 
@@ -149,6 +167,7 @@ class QuickWinViewModel(
             repository.completeTaskCycleAndSubmitForm(submission)
                 .onSuccess { awarded ->
                     _selectedTaskAnswers.value = emptyMap()
+                    persistTaskAnswers(emptyMap())
 
                     _cycleFeedback.value = UiActionFeedback.Success(
                         "Transfer Successful! ${com.example.data.model.formatUsd(awarded)} added to your Available Balance."
