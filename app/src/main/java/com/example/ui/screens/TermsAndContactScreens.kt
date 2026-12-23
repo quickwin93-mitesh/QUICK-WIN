@@ -1,6 +1,8 @@
 
 package com.example.ui.screens
 
+import com.example.ui.state.QuickWinLanguage
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -399,8 +401,7 @@ fun ContactUsScreen(
                 )
             },
             title = {
-                Text(
-                    "Message Sent",
+                Text(QuickWinLanguage.text("Message Sent"),
                     style = MaterialTheme.typography.headlineMedium
                 )
             },
@@ -415,8 +416,7 @@ fun ContactUsScreen(
                     onClick = onClearFeedback,
                     modifier = Modifier.testTag("contact_success_ok_button")
                 ) {
-                    Text(
-                        "OK",
+                    Text(QuickWinLanguage.text("OK"),
                         color = EmeraldGlow,
                         fontWeight = FontWeight.Bold
                     )
@@ -429,7 +429,7 @@ fun ContactUsScreen(
         containerColor = NavyDeep,
         topBar = {
             QuickWinBackTopBar(
-                title = "Contact Us",
+                title = QuickWinLanguage.text("Contact Us"),
                 onBackClick = onBackClick,
                 badgeText = "HELP DESK"
             )
@@ -465,32 +465,32 @@ fun ContactUsScreen(
                         modifier = Modifier.padding(18.dp)
                     ) {
                         Text(
-                            text = "QUICK WIN Help Desk",
+                            text = QuickWinLanguage.text("QUICK WIN Help Desk"),
                             style = MaterialTheme.typography.titleLarge,
                             color = PureWhite
                         )
 
                         ContactDetailRow(
                             icon = Icons.Rounded.Email,
-                            label = "Support Email",
+                            label = QuickWinLanguage.text("Support Email"),
                             value = "quickwin93@gmail.com"
                         )
 
                         ContactDetailRow(
                             icon = Icons.Rounded.Phone,
-                            label = "Support Helpline",
+                            label = QuickWinLanguage.text("Support Helpline"),
                             value = "+91 9601012984"
                         )
 
                         ContactDetailRow(
                             icon = Icons.Rounded.Schedule,
-                            label = "Support Hours",
+                            label = QuickWinLanguage.text("Support Hours"),
                             value = "Monday – Saturday, 10:00 AM – 6:00 PM IST"
                         )
 
                         ContactDetailRow(
                             icon = Icons.Rounded.LocationOn,
-                            label = "Office",
+                            label = QuickWinLanguage.text("Office"),
                             value = "AHMEDABAD"
                         )
                     }
@@ -507,7 +507,7 @@ fun ContactUsScreen(
                         modifier = Modifier.padding(18.dp)
                     ) {
                         Text(
-                            text = "Send Us a Message",
+                            text = QuickWinLanguage.text("Send Us a Message"),
                             style = MaterialTheme.typography.titleLarge,
                             color = PureWhite
                         )
@@ -518,8 +518,8 @@ fun ContactUsScreen(
                                 name = it
                                 nameError = null
                             },
-                            label = "Your Name",
-                            placeholder = "Enter your full name",
+                            label = QuickWinLanguage.text("Your Name"),
+                            placeholder = QuickWinLanguage.text("Enter your full name"),
                             leadingIcon = Icons.Rounded.Person,
                             errorText = nameError,
                             keyboardOptions = KeyboardOptions(
@@ -534,8 +534,8 @@ fun ContactUsScreen(
                                 contactInfo = it
                                 contactError = null
                             },
-                            label = "Mobile or Email",
-                            placeholder = "Phone number or email address",
+                            label = QuickWinLanguage.text("Mobile or Email"),
+                            placeholder = QuickWinLanguage.text("Phone number or email address"),
                             leadingIcon = Icons.Rounded.Phone,
                             errorText = contactError,
                             keyboardOptions = KeyboardOptions(
@@ -550,8 +550,8 @@ fun ContactUsScreen(
                                 subject = it
                                 subjectError = null
                             },
-                            label = "Subject",
-                            placeholder = "e.g. Wallet Question",
+                            label = QuickWinLanguage.text("Subject"),
+                            placeholder = QuickWinLanguage.text("e.g. Wallet Question"),
                             leadingIcon = Icons.Rounded.Subject,
                             errorText = subjectError,
                             keyboardOptions = KeyboardOptions(
@@ -566,8 +566,8 @@ fun ContactUsScreen(
                                 message = it
                                 messageError = null
                             },
-                            label = "Message",
-                            placeholder = "Write your message here...",
+                            label = QuickWinLanguage.text("Message"),
+                            placeholder = QuickWinLanguage.text("Write your message here..."),
                             leadingIcon = Icons.Rounded.Message,
                             errorText = messageError,
                             singleLine = false,
@@ -576,7 +576,7 @@ fun ContactUsScreen(
                         )
 
                         EmeraldPrimaryButton(
-                            text = "Send Message",
+                            text = QuickWinLanguage.text("Send Message"),
                             onClick = ::submitContact,
                             icon = Icons.Rounded.Send,
                             testTag = "contact_submit_button"
