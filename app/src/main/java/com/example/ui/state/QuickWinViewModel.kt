@@ -214,12 +214,12 @@ class QuickWinViewModel(
             repository.submitContactInquiry(inquiry)
                 .onSuccess { ticketId ->
                     _contactFeedback.value = UiActionFeedback.Success(
-                        "Demo inquiry received ($ticketId). Thank you for testing Quick Win!"
+                        "Your message has been received ($ticketId). Thank you for contacting QUICK WIN!"
                     )
                 }
                 .onFailure { err ->
                     _contactFeedback.value = UiActionFeedback.Error(
-                        err.message ?: "Could not send demo inquiry."
+                        err.message ?: "Could not send your message. Please try again."
                     )
                 }
         }
