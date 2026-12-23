@@ -13,6 +13,7 @@ on:
       - stage-8-unity-only-ads
       - stage-9-welcome-voice-submit-no-ads
       - stage-10-dollar-wallet-cycle-resume
+      - stage-11-nine-approved-fixes
   workflow_dispatch:
 
 jobs:
