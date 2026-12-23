@@ -431,7 +431,7 @@ fun ContactUsScreen(
             QuickWinBackTopBar(
                 title = "Contact Us",
                 onBackClick = onBackClick,
-                badgeText = "SUPPORT"
+                badgeText = "HELP DESK"
             )
         }
     ) { innerPadding ->
@@ -469,7 +469,7 @@ fun ContactUsScreen(
                         modifier = Modifier.padding(18.dp)
                     ) {
                         Text(
-                            text = "QUICK WIN Help Desk (Demo)",
+                            text = "QUICK WIN Help Desk",
                             style = MaterialTheme.typography.titleLarge,
                             color = PureWhite
                         )
@@ -477,25 +477,25 @@ fun ContactUsScreen(
                         ContactDetailRow(
                             icon = Icons.Rounded.Email,
                             label = "Support Email",
-                            value = "support@quickwin-demo.example"
+                            value = "quickwin93@gmail.com"
                         )
 
                         ContactDetailRow(
                             icon = Icons.Rounded.Phone,
-                            label = "Demo Helpline",
-                            value = "+91 1800-000-0000 (Prototype)"
+                            label = "Support Helpline",
+                            value = "+91 9601012984"
                         )
 
                         ContactDetailRow(
                             icon = Icons.Rounded.Schedule,
                             label = "Support Hours",
-                            value = "Mon – Sat • 10:00 AM to 6:00 PM IST"
+                            value = "Monday – Saturday, 10:00 AM – 6:00 PM IST"
                         )
 
                         ContactDetailRow(
                             icon = Icons.Rounded.LocationOn,
                             label = "Office",
-                            value = "Tech Hub Tower, Bengaluru (Demo Address)"
+                            value = "AHMEDABAD"
                         )
                     }
                 }
@@ -555,7 +555,7 @@ fun ContactUsScreen(
                                 subjectError = null
                             },
                             label = "Subject",
-                            placeholder = "e.g. Demo Wallet Question",
+                            placeholder = "e.g. Wallet Question",
                             leadingIcon = Icons.Rounded.Subject,
                             errorText = subjectError,
                             keyboardOptions = KeyboardOptions(
@@ -580,7 +580,7 @@ fun ContactUsScreen(
                         )
 
                         EmeraldPrimaryButton(
-                            text = "Send Demo Message",
+                            text = "Send Message",
                             onClick = ::submitContact,
                             icon = Icons.Rounded.Send,
                             testTag = "contact_submit_button"
