@@ -57,6 +57,10 @@ class DemoQuickWinRepository : QuickWinRepository {
         cycleSubmitted = false
         lastWithdrawalDate = null
         preferences?.edit()?.putString("profile_mobile", cleanProfile.mobileNumber)
+            ?.putString("profile_full_name", cleanProfile.fullName)
+            ?.putString("profile_address", cleanProfile.address)
+            ?.putString("profile_pin", cleanProfile.pinCode)
+            ?.putString("profile_upi", cleanProfile.upiMobileNumber)
             ?.putInt("wallet_cents", 0)?.putInt("completed_cycles", 0)
             ?.putBoolean("cycle_submitted", false)?.remove("last_withdrawal_date")?.apply()
         return Result.success(cleanProfile)
@@ -81,11 +85,11 @@ class DemoQuickWinRepository : QuickWinRepository {
             }
             // Create an in-memory demo profile for prototype login without storing passwords
             UserProfile(
-                fullName = "Demo Member",
+                fullName = preferences?.getString("profile_full_name", "Demo Member") ?: "Demo Member",
                 mobileNumber = mobileNumber,
-                address = "Demo Street, Sector 14",
-                pinCode = "110001",
-                upiMobileNumber = mobileNumber,
+                address = preferences?.getString("profile_address", "") ?: "",
+                pinCode = preferences?.getString("profile_pin", "") ?: "",
+                upiMobileNumber = preferences?.getString("profile_upi", mobileNumber) ?: mobileNumber,
                 isNewUser = true
             ).also {
                 registeredSessionUser = it
