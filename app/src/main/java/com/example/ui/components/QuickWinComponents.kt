@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -71,6 +72,8 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.UserProfile
 import com.example.ui.navigation.QuickWinRoutes
+import com.example.ui.state.QuickWinLanguage
+import com.example.ui.state.QuickWinAppLanguage
 import com.example.ui.theme.AmberContainer
 import com.example.ui.theme.AmberDemo
 import com.example.ui.theme.CoralError
@@ -519,7 +522,7 @@ fun QuickWinDrawerContent(
             NavigationDrawerItem(
                 label = {
                     Text(
-                        text = item.label,
+                        text = QuickWinLanguage.text(item.label),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                     )
@@ -546,6 +549,7 @@ fun QuickWinDrawerContent(
             )
         }
 
+        QuickWinLanguagePicker()
         Spacer(modifier = Modifier.weight(1f))
         HorizontalDivider(color = NavyBorder)
 
@@ -582,3 +586,16 @@ private data class DrawerMenuItem(
     val icon: ImageVector,
     val testTag: String
 )
+
+
+@Composable
+fun QuickWinLanguagePicker() {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Text(QuickWinLanguage.text("Language"), color = PureWhite, style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            QuickWinAppLanguage.values().forEach { language ->
+                FilterChip(selected = QuickWinLanguage.current == language, onClick = { QuickWinLanguage.select(language) }, label = { Text(language.label) }, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
