@@ -142,7 +142,7 @@ fun SequentialTaskScreen(
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CelebrationConfetti()
-                    Text("+${com.example.data.model.formatUsd(pendingRewardCents)}", style = MaterialTheme.typography.headlineLarge, color = EmeraldGlow, fontWeight = FontWeight.ExtraBold)
+                    Text(QuickWinLanguage.text("+${com.example.data.model.formatUsd(pendingRewardCents)}"), style = MaterialTheme.typography.headlineLarge, color = EmeraldGlow, fontWeight = FontWeight.ExtraBold)
                     Text(QuickWinLanguage.text("has been added to Pending Rewards."), color = SlateLight)
                 }
             },
@@ -166,7 +166,7 @@ fun SequentialTaskScreen(
                 navigationIcon = { },
                 title = {
                     Text(
-                        text = "${QuickWinLanguage.text("Wallet")}: ${com.example.data.model.formatUsd(walletBalanceCents)}",
+                        text = QuickWinLanguage.text("${QuickWinLanguage.text(")Wallet")}: ${com.example.data.model.formatUsd(walletBalanceCents)}",
                         color = PureWhite,
                         fontWeight = FontWeight.Bold
                     )
@@ -239,12 +239,12 @@ fun SequentialTaskScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Task ${task.stepNumber} of $totalSteps",
+                                text = QuickWinLanguage.text("Task ${task.stepNumber} of $totalSteps"),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = PureWhite
                             )
                             Text(
-                                text = "${(progress * 100).toInt()}%",
+                                text = QuickWinLanguage.text("${(progress * 100).toInt()}%"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = EmeraldGlow,
                                 fontWeight = FontWeight.Bold
@@ -284,7 +284,7 @@ fun SequentialTaskScreen(
                                         )
                                 ) {
                                     Text(
-                                        text = "$step",
+                                        text = QuickWinLanguage.text("$step"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = when {
                                             isCurrent -> NavyDeep
@@ -328,7 +328,7 @@ fun SequentialTaskScreen(
                                 )
                             }
                             Text(
-                                text = "Reward: $0.01",
+                                text = QuickWinLanguage.text("Reward: $0.01"),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = EmeraldGlow
                             )
@@ -336,7 +336,7 @@ fun SequentialTaskScreen(
 
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = "Task ${task.stepNumber}: ${task.title}",
+                                text = QuickWinLanguage.text("Task ${task.stepNumber}: ${task.title}"),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = PureWhite,
                                 maxLines = 1,
@@ -353,7 +353,7 @@ fun SequentialTaskScreen(
 
                         if (task.youtubeVideoUrl.isNotBlank()) {
                             Text(
-                                text = "Watch this video inside QUICK WIN",
+                                text = QuickWinLanguage.text("Watch this video inside QUICK WIN"),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = PureWhite,
                                 fontWeight = FontWeight.SemiBold
@@ -373,13 +373,13 @@ fun SequentialTaskScreen(
                         }
 
                         Text(
-                            text = "Watch the video and complete all required ads in order to unlock the next task. Each completed task adds $0.01 to Pending Rewards.",
+                            text = QuickWinLanguage.text("Watch the video and complete all required ads in order to unlock the next task. Each completed task adds $0.01 to Pending Rewards."),
                             style = MaterialTheme.typography.bodySmall,
                             color = SlateMuted
                         )
 
                         TaskRequirementStatus(
-                            label = "Video Status",
+                            label = QuickWinLanguage.text("Video Status"),
                             complete = videoCompleted,
                             waitingText = "Watch 35 seconds of active video playback"
                         )
@@ -389,7 +389,7 @@ fun SequentialTaskScreen(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "Complete the required ads in order",
+                    text = QuickWinLanguage.text("Complete the required ads in order"),
                     style = MaterialTheme.typography.titleMedium,
                     color = PureWhite,
                     fontWeight = FontWeight.SemiBold
@@ -540,7 +540,7 @@ fun CustomerDetailsFormScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "All 7 Tasks Completed! Review your details and claim your reward.",
+                            text = QuickWinLanguage.text("All 7 Tasks Completed! Review your details and claim your reward."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = PureWhite
                         )
@@ -567,21 +567,21 @@ fun CustomerDetailsFormScreen(
                             value = fullName,
                             onValueChange = { fullName = it },
                             label = QuickWinLanguage.text("Your Name"),
-                            placeholder = "Your registered name",
+                            placeholder = QuickWinLanguage.text("Your registered name"),
                             leadingIcon = Icons.Rounded.Person
                         )
                         NavyTextField(
                             value = mobileNumber,
                             onValueChange = { mobileNumber = it },
                             label = QuickWinLanguage.text("Mobile Number or Email"),
-                            placeholder = "Your registered mobile number or email",
+                            placeholder = QuickWinLanguage.text("Your registered mobile number or email"),
                             leadingIcon = Icons.Rounded.PhoneAndroid
                         )
                         NavyTextField(
                             value = remarks,
                             onValueChange = { remarks = it },
                             label = QuickWinLanguage.text("Message (Optional)"),
-                            placeholder = "Write a message",
+                            placeholder = QuickWinLanguage.text("Write a message"),
                             leadingIcon = Icons.Rounded.EditNote,
                             singleLine = false,
                             maxLines = 3
@@ -662,7 +662,7 @@ private fun TaskAdStepBox(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Watch Ad $adNumber",
+                    text = QuickWinLanguage.text("Watch Ad $adNumber"),
                     color = if (highlighted) EmeraldGlow else PureWhite,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -874,14 +874,12 @@ private fun TransferCelebrationContent() {
             .padding(18.dp)
     ) {
         CelebrationConfetti()
-        Text(
-            "TRANSFER SUCCESSFUL",
+        Text(QuickWinLanguage.text("TRANSFER SUCCESSFUL"),
             style = MaterialTheme.typography.titleMedium,
             color = Color(0xFFFFD76A),
             fontWeight = FontWeight.ExtraBold
         )
-        Text(
-            "+${com.example.data.model.formatUsd(amount.value.toInt())}",
+        Text(QuickWinLanguage.text("+${com.example.data.model.formatUsd(amount.value.toInt())}"),
             style = MaterialTheme.typography.headlineLarge,
             color = Color(0xFFFFD76A),
             fontWeight = FontWeight.ExtraBold,
@@ -889,7 +887,7 @@ private fun TransferCelebrationContent() {
                 .padding(vertical = 4.dp)
                 .then(Modifier)
         )
-        Text("Added to Wallet", color = PureWhite, fontWeight = FontWeight.Bold)
-        Text("Your next cycle starts from Task 1", color = SlateLight)
+        Text(QuickWinLanguage.text("Added to Wallet"), color = PureWhite, fontWeight = FontWeight.Bold)
+        Text(QuickWinLanguage.text("Your next cycle starts from Task 1"), color = SlateLight)
     }
 }
