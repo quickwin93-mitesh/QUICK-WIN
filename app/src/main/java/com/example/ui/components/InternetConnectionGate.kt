@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -95,30 +96,34 @@ fun InternetConnectionGate(content: @Composable () -> Unit) {
         }
     }
 
-    if (isConnected) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Keep the navigation graph composed while offline so the exact task,
+        // ad and video state is still on screen when validated internet returns.
         content()
-    } else {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+
+        if (!isConnected) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
             ) {
-                Text(
-                    text = "Internet Connection Required. Please connect to Wi-Fi or Mobile Data.",
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center
-                )
-                Button(
-                    onClick = { refreshConnection() },
-                    modifier = Modifier.padding(top = 20.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Text("Retry")
+                    Text(
+                        text = "Internet Connection Required. Please connect to Wi-Fi or Mobile Data.",
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center
+                    )
+                    Button(
+                        onClick = { refreshConnection() },
+                        modifier = Modifier.padding(top = 20.dp)
+                    ) {
+                        Text("Retry")
+                    }
                 }
             }
         }
