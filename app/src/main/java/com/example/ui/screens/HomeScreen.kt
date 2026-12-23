@@ -223,7 +223,7 @@ fun HomeScreen(
                     // Greeting Row
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = QuickWinLanguage.text("Hello, ${user?.fullName ?: ")Member"}",
+                            text = "${QuickWinLanguage.text("Hello")}, ${user?.fullName ?: "Member"}",
                             style = MaterialTheme.typography.headlineMedium,
                             color = PureWhite,
                             maxLines = 1,
