@@ -79,6 +79,7 @@ import com.example.ui.theme.SlateMuted
 @Composable
 fun WalletScreen(
     walletCoins: Int,
+    pendingCents: Int = 0,
     completedCycles: Int,
     recentTransactions: List<DemoTransaction>,
     onWithdrawalClick: () -> Unit,
@@ -90,7 +91,7 @@ fun WalletScreen(
         containerColor = NavyDeep,
         topBar = {
             QuickWinBackTopBar(
-                title = "Demo Wallet",
+                title = "Dollar Wallet",
                 onBackClick = onBackClick,
                 badgeText = "DEMO"
             )
@@ -111,8 +112,10 @@ fun WalletScreen(
                     .widthIn(max = 600.dp)
                     .align(Alignment.TopCenter)
             ) {
-                DemoPrototypeBanner(
-                    text = "Demo Wallet: Coins shown are strictly for UI testing and hold no real-world or cash value."
+                Text(
+                    text = "Rewards move to Available Balance only after all 7 tasks and Submit are completed.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SlateLight
                 )
 
                 // Balance Banner Card
@@ -164,20 +167,20 @@ fun WalletScreen(
                             }
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = "AVAILABLE DEMO COINS",
+                                text = "AVAILABLE BALANCE",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = EmeraldGlow
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "$walletCoins Coins",
+                                text = com.example.data.model.formatUsd(walletCoins),
                                 style = MaterialTheme.typography.displayLarge,
                                 color = PureWhite,
                                 modifier = Modifier.testTag("wallet_screen_balance")
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Min Request: ${QuickWinConstants.MIN_WITHDRAWAL_COINS} Coins • Max: ${QuickWinConstants.MAX_WITHDRAWAL_COINS} Coins",
+                                text = "Minimum: ${com.example.data.model.formatUsd(QuickWinConstants.MIN_WITHDRAWAL_COINS)} • Maximum: ${com.example.data.model.formatUsd(QuickWinConstants.MAX_WITHDRAWAL_COINS)}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = SlateLight,
                                 textAlign = TextAlign.Center
@@ -185,6 +188,12 @@ fun WalletScreen(
                         }
                     }
                 }
+
+                WalletStatCard(
+                    label = "Pending Rewards",
+                    value = com.example.data.model.formatUsd(pendingCents),
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 // Stats Row
                 Row(
@@ -219,7 +228,7 @@ fun WalletScreen(
 
                 if (walletCoins > 0 || recentTransactions.isNotEmpty()) {
                     NavySecondaryButton(
-                        text = "Reset Demo Wallet to 0 Coins",
+                        text = "Reset Test Wallet",
                         onClick = onResetDemoWallet,
                         icon = Icons.Rounded.RestartAlt,
                         testTag = "wallet_reset_button"
@@ -228,7 +237,7 @@ fun WalletScreen(
 
                 if (recentTransactions.isNotEmpty()) {
                     Text(
-                        text = "Recent Demo Activity",
+                        text = "Recent Activity",
                         style = MaterialTheme.typography.titleMedium,
                         color = PureWhite
                     )
@@ -417,13 +426,13 @@ fun TransactionHistoryScreen(
                                     modifier = Modifier.size(44.dp)
                                 )
                                 Text(
-                                    text = "No Demo Transactions Yet",
+                                    text = "No Transactions Yet",
                                     style = MaterialTheme.typography.titleLarge,
                                     color = PureWhite,
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
-                                    text = "Complete Tasks 1 to 7 from the Home screen to record demo coins, or enable \"Preview Sample Demo Entries\" above.",
+                                    text = "Complete Tasks 1 to 7 and submit the cycle to see your available reward here.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = SlateLight,
                                     textAlign = TextAlign.Center
@@ -518,7 +527,7 @@ fun TransactionItemCard(
             }
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = if (isEarned) "+${transaction.amountCoins}" else "-${transaction.amountCoins}",
+                text = (if (isEarned) "+" else "-") + com.example.data.model.formatUsd(transaction.amountCoins),
                 style = MaterialTheme.typography.titleLarge,
                 color = if (isEarned) EmeraldGlow else AmberDemo,
                 fontWeight = FontWeight.Bold
