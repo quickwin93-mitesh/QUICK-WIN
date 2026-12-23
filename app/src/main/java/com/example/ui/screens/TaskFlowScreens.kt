@@ -95,7 +95,6 @@ fun SequentialTaskScreen(
     task: TaskStep,
     selectedOption: String?,
     onSelectOption: (String) -> Unit,
-    onPreviousClick: () -> Unit,
     onNextClick: () -> Unit,
     onBackClick: () -> Unit,
     completedTaskAds: Int,
@@ -238,7 +237,7 @@ fun SequentialTaskScreen(
                                 )
                             }
                             Text(
-                                text = "+${task.previewBonusCoins} Demo Pts",
+                                text = "Reward: $0.01",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = EmeraldGlow
                             )
@@ -269,7 +268,7 @@ fun SequentialTaskScreen(
                         }
 
                         Text(
-                            text = "Watch at least 35 seconds of the video, then complete all 4 ads below in order to unlock the next task.",
+                            text = "Watch the video and complete all required ads in order to unlock the next task. Each completed task adds $0.01 to Pending Rewards.",
                             style = MaterialTheme.typography.bodySmall,
                             color = SlateMuted
                         )
@@ -285,7 +284,7 @@ fun SequentialTaskScreen(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "Complete the 4 ads in order",
+                    text = "Complete the required ads in order",
                     style = MaterialTheme.typography.titleMedium,
                     color = PureWhite,
                     fontWeight = FontWeight.SemiBold
@@ -305,16 +304,6 @@ fun SequentialTaskScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    if (task.stepNumber > 1) {
-                        Box(modifier = Modifier.weight(1f)) {
-                            NavySecondaryButton(
-                                text = "Previous",
-                                onClick = onPreviousClick,
-                                icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                                testTag = "task_previous_button"
-                            )
-                        }
-                    }
                     Box(modifier = Modifier.weight(1.4f)) {
                         EmeraldPrimaryButton(
                             text = if (task.stepNumber < totalSteps) {
@@ -332,7 +321,7 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = if (!videoCompleted) "Watch 35 seconds of active video playback to unlock Ad 1." else "Complete all 4 ads in order to unlock the next step.",
+                        text = if (!videoCompleted) "Watch the video to unlock the ads." else "Complete all required ads in order to unlock the next step.",
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
@@ -380,34 +369,22 @@ fun CustomerDetailsFormScreen(
     }
 
     fun validateAndSubmit() {
-        val cleanMobile = mobileNumber.filter { it.isDigit() }
-        val cleanPin = pinCode.filter { it.isDigit() }
-        val cleanUpi = upiMobileNumber.filter { it.isDigit() }
-
-        nameError = if (fullName.trim().length < 2) "Enter full name" else null
-        mobileError = if (cleanMobile.length != 10) "Enter 10-digit mobile number" else null
-        addressError = if (address.trim().length < 5) "Enter complete address" else null
-        pinError = if (cleanPin.length != 6) "Enter 6-digit PIN code" else null
-        upiError = if (cleanUpi.length != 10) "Enter 10-digit UPI mobile number" else null
-
-        if (listOf(nameError, mobileError, addressError, pinError, upiError).all { it == null } &&
-            confirmedDemo && !isSubmitting
-        ) {
+        if (!isSubmitting && !cycleSubmitted) {
             submitAdError = null
             isSubmitting = true
             onSubmitForm(
                 CustomerDetailsSubmission(
-                    fullName = fullName.trim(),
-                    mobileNumber = cleanMobile,
-                    address = address.trim(),
-                    pinCode = cleanPin,
-                    upiMobileNumber = cleanUpi,
-                    remarks = remarks.trim()
+                    fullName = user?.fullName.orEmpty(),
+                    mobileNumber = user?.mobileNumber.orEmpty(),
+                    address = user?.address.orEmpty(),
+                    pinCode = user?.pinCode.orEmpty(),
+                    upiMobileNumber = user?.upiMobileNumber.orEmpty(),
+                    remarks = ""
                 )
             ) { adsReady ->
                 if (!adsReady) {
                     isSubmitting = false
-                    submitAdError = "Ads are not available right now. Please try Submit again."
+                    submitAdError = "The ad could not be completed. Please try Submit again."
                 }
             }
         }
@@ -462,13 +439,6 @@ fun CustomerDetailsFormScreen(
                     }
                 }
 
-                DemoPrototypeBanner(
-                    text = "Demo Submission: Data stays in memory for this prototype session only."
-                )
-
-                // Advertising placements are separate from customer Coins and rewards.
-                QuickWinBannerAd(modifier = Modifier.fillMaxWidth())
-
                 Surface(
                     color = NavyCard,
                     shape = RoundedCornerShape(22.dp),
@@ -485,113 +455,11 @@ fun CustomerDetailsFormScreen(
                             color = PureWhite
                         )
 
-                        NavyTextField(
-                            value = fullName,
-                            onValueChange = { fullName = it; nameError = null },
-                            label = "Full Name",
-                            placeholder = "Enter full name",
-                            leadingIcon = Icons.Rounded.Person,
-                            errorText = nameError,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                            testTag = "customer_name_input"
+                        Text(
+                            text = "Your registration details are already on your QUICK WIN profile. You do not need to enter them again.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = SlateLight
                         )
-
-                        NavyTextField(
-                            value = mobileNumber,
-                            onValueChange = { input ->
-                                mobileNumber = input.filter { it.isDigit() }.take(10)
-                                mobileError = null
-                            },
-                            label = "Mobile Number",
-                            placeholder = "10-digit mobile number",
-                            leadingIcon = Icons.Rounded.PhoneAndroid,
-                            errorText = mobileError,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Phone,
-                                imeAction = ImeAction.Next
-                            ),
-                            testTag = "customer_mobile_input"
-                        )
-
-                        NavyTextField(
-                            value = address,
-                            onValueChange = { address = it; addressError = null },
-                            label = "Address",
-                            placeholder = "Street, City, State",
-                            leadingIcon = Icons.Rounded.Home,
-                            errorText = addressError,
-                            singleLine = false,
-                            maxLines = 2,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                            testTag = "customer_address_input"
-                        )
-
-                        NavyTextField(
-                            value = pinCode,
-                            onValueChange = { input ->
-                                pinCode = input.filter { it.isDigit() }.take(6)
-                                pinError = null
-                            },
-                            label = "PIN Code",
-                            placeholder = "6-digit PIN code",
-                            leadingIcon = Icons.Rounded.PinDrop,
-                            errorText = pinError,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Next
-                            ),
-                            testTag = "customer_pin_input"
-                        )
-
-                        NavyTextField(
-                            value = upiMobileNumber,
-                            onValueChange = { input ->
-                                upiMobileNumber = input.filter { it.isDigit() }.take(10)
-                                upiError = null
-                            },
-                            label = "UPI Mobile Number",
-                            placeholder = "10-digit UPI mobile number",
-                            leadingIcon = Icons.Rounded.AccountBalanceWallet,
-                            errorText = upiError,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Phone,
-                                imeAction = ImeAction.Next
-                            ),
-                            testTag = "customer_upi_input"
-                        )
-
-                        NavyTextField(
-                            value = remarks,
-                            onValueChange = { remarks = it },
-                            label = "Remarks (Optional)",
-                            placeholder = "Any notes for this demo submission",
-                            leadingIcon = Icons.Rounded.EditNote,
-                            singleLine = false,
-                            maxLines = 2,
-                            testTag = "customer_remarks_input"
-                        )
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { confirmedDemo = !confirmedDemo }
-                        ) {
-                            Checkbox(
-                                checked = confirmedDemo,
-                                onCheckedChange = { confirmedDemo = it },
-                                colors = CheckboxDefaults.colors(
-                                    checkedColor = EmeraldPrimary,
-                                    checkmarkColor = NavyDeep,
-                                    uncheckedColor = SlateLight
-                                )
-                            )
-                            Text(
-                                text = "I confirm these details are for the QUICK WIN UI prototype.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = SlateLight
-                            )
-                        }
 
                         if (submitAdError != null || feedback is UiActionFeedback.Error) {
                             Text(
@@ -602,12 +470,12 @@ fun CustomerDetailsFormScreen(
                         }
                         if (cycleSubmitted) {
                             Text(
-                                text = "Your 7-task cycle was submitted successfully. Start the next cycle when you are ready.",
+                                text = "Transfer Successful — $0.07 has been added to your Available Balance.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = EmeraldGlow
                             )
                             EmeraldPrimaryButton(
-                                text = "Start Next Cycle (3 Ads)",
+                                text = "Start New Cycle",
                                 onClick = onCycleCompleted,
                                 enabled = true,
                                 icon = Icons.Rounded.TaskAlt,
@@ -615,9 +483,9 @@ fun CustomerDetailsFormScreen(
                             )
                         } else {
                             EmeraldPrimaryButton(
-                                text = if (isSubmitting) "Showing Ads..." else "Submit",
+                                text = if (isSubmitting) "Please wait..." else "Submit – Transfer Your Money",
                                 onClick = ::validateAndSubmit,
-                                enabled = confirmedDemo && !isSubmitting,
+                                enabled = !isSubmitting && !cycleSubmitted,
                                 icon = Icons.Rounded.TaskAlt,
                                 testTag = "customer_form_submit_button"
                             )
