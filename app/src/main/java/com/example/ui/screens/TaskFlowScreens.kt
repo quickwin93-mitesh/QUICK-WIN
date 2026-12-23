@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -59,7 +62,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -788,5 +793,34 @@ private fun QuickWinYouTubePlayer(
             },
             update = { }
         )
+    }
+}
+
+
+@Composable
+private fun CelebrationConfetti() {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, animationSpec = tween(durationMillis = 4200))
+    }
+    val palette = listOf(
+        Color(0xFF21D07A), Color(0xFFFFD166), Color(0xFF56CCF2),
+        Color(0xFFFF6B6B), Color(0xFFB388FF), Color(0xFFFFFFFF)
+    )
+    Canvas(modifier = Modifier.fillMaxWidth().height(92.dp)) {
+        for (i in 0 until 48) {
+            val phase = ((i * 37) % 100) / 100f
+            val xFraction = ((i * 61) % 100) / 100f
+            val yFraction = (phase + progress.value * (0.75f + (i % 5) * 0.08f)) % 1.15f
+            drawCircle(
+                color = palette[i % palette.size].copy(alpha = if (yFraction > 1f) 0f else 0.95f),
+                radius = 3.2f + (i % 4),
+                center = Offset(size.width * xFraction, size.height * yFraction)
+            )
+        }
+        val burstRadius = 8f + progress.value * 34f
+        drawCircle(Color(0xFFFFD166).copy(alpha = 1f - progress.value), burstRadius, Offset(size.width * 0.18f, size.height * 0.34f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f))
+        drawCircle(Color(0xFF56CCF2).copy(alpha = 1f - progress.value), burstRadius * 0.8f, Offset(size.width * 0.82f, size.height * 0.28f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f))
     }
 }
