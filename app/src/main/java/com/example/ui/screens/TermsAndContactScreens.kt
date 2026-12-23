@@ -454,10 +454,6 @@ fun ContactUsScreen(
                     .widthIn(max = 600.dp)
                     .align(Alignment.TopCenter)
             ) {
-                DemoPrototypeBanner(
-                    text = "Demo Support Channels: Contact details and ticket submission below are illustrative."
-                )
-
                 Surface(
                     color = NavyCard,
                     shape = RoundedCornerShape(20.dp),
