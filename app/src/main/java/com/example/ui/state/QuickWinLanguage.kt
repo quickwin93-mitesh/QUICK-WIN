@@ -58,7 +58,7 @@ object QuickWinLanguage {
         "Continue" to "जारी रखें", "Task" to "टास्क", "of" to "में से",
         "Watch this video inside QUICK WIN" to "यह वीडियो QUICK WIN में देखें",
         "Video Status: Completed" to "वीडियो स्थिति: पूरा हुआ",
-        "Complete the required ads in order" to "ज़रूरी विज्ञापन क्रम से पूरे करें"
+        "Complete the required ads in order" to "ज़रूरी विज्ञापन क्रम से पूरे करें",
         "Member Login" to "सदस्य लॉगिन",
         "Mobile Number" to "मोबाइल नंबर",
         "Password" to "पासवर्ड",
@@ -200,7 +200,7 @@ object QuickWinLanguage {
         "Continue" to "આગળ વધો", "Task" to "ટાસ્ક", "of" to "માંથી",
         "Watch this video inside QUICK WIN" to "આ વીડિયો QUICK WIN માં જુઓ",
         "Video Status: Completed" to "વીડિયોની સ્થિતિ: પૂર્ણ",
-        "Complete the required ads in order" to "જરૂરી જાહેરાતો ક્રમમાં પૂર્ણ કરો"
+        "Complete the required ads in order" to "જરૂરી જાહેરાતો ક્રમમાં પૂર્ણ કરો",
         "Member Login" to "સભ્ય લોગિન",
         "Mobile Number" to "મોબાઇલ નંબર",
         "Password" to "પાસવર્ડ",
