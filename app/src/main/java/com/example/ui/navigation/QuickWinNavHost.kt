@@ -180,9 +180,6 @@ fun QuickWinNavHost(
                 onSelectOption = { option ->
                     viewModel.selectTaskOption(stepNumber, option)
                 },
-                onPreviousClick = {
-                    navController.popBackStack()
-                },
                 completedTaskAds = completedTaskAds,
                 taskAdLoading = taskAdLoading,
                 onStartTaskAd = startSingleTaskAd,
@@ -210,23 +207,25 @@ fun QuickWinNavHost(
                 user = currentUser,
                 feedback = cycleFeedback,
                 onSubmitForm = { submission, onAdsReady ->
-                    // Submission is intentionally ad-free.
-                    viewModel.submitCustomerDetails(submission)
-                    onAdsReady(true)
-                },
-                onCycleCompleted = {
                     if (activity != null) {
-                        QuickWinAdManager.showNextCycleAds(activity) { shown ->
+                        QuickWinAdManager.showSingleTaskAd(activity) { shown ->
                             if (shown) {
-                                viewModel.resetTaskSession()
-                                navController.navigate(QuickWinRoutes.taskRoute(1)) {
-                                    popUpTo(QuickWinRoutes.HOME) { inclusive = false }
-                                    launchSingleTop = true
-                                }
+                                viewModel.submitCustomerDetails(submission)
+                                onAdsReady(true)
                             } else {
-                                Toast.makeText(activity, "The next cycle needs 3 completed Unity ads. Please tap Start Next Cycle again.", Toast.LENGTH_LONG).show()
+                                onAdsReady(false)
+                                Toast.makeText(activity, "Submit ad was not completed. Please try again.", Toast.LENGTH_LONG).show()
                             }
                         }
+                    } else {
+                        onAdsReady(false)
+                    }
+                },
+                onCycleCompleted = {
+                    viewModel.resetTaskSession()
+                    navController.navigate(QuickWinRoutes.taskRoute(1)) {
+                        popUpTo(QuickWinRoutes.HOME) { inclusive = false }
+                        launchSingleTop = true
                     }
                 },
                 onBackClick = {
@@ -238,6 +237,7 @@ fun QuickWinNavHost(
         composable(QuickWinRoutes.WALLET) {
             WalletScreen(
                 walletCoins = walletCoins,
+                pendingCents = selectedTaskAnswers.size,
                 completedCycles = completedCycles,
                 recentTransactions = transactions,
                 onWithdrawalClick = {
