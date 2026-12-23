@@ -189,7 +189,7 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "$walletCoins",
+                                    text = com.example.data.model.formatUsd(walletCoins),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = PureWhite,
                                     fontWeight = FontWeight.Bold
