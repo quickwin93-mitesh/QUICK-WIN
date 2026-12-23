@@ -70,6 +70,7 @@ import com.example.data.model.UserProfile
 import com.example.ui.components.DemoPrototypeBanner
 import com.example.ui.components.QuickWinDrawerContent
 import com.example.ui.navigation.QuickWinRoutes
+import com.example.ui.state.QuickWinLanguage
 import com.example.ui.theme.EmeraldBright
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldDeep
@@ -229,12 +230,12 @@ fun HomeScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Your Effort Has a Value.",
+                            text = QuickWinLanguage.text("Your Effort Has a Value."),
                             style = MaterialTheme.typography.bodyMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontStyle = FontStyle.Italic),
                             color = EmeraldGlow
                         )
                         Text(
-                            text = "Ready to complete your 7-task QUICK WIN cycle?",
+                            text = QuickWinLanguage.text("Ready to complete your 7-task QUICK WIN cycle?"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = SlateLight
                         )
@@ -284,7 +285,7 @@ fun HomeScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = "WALLET BALANCE",
+                                        text = QuickWinLanguage.text("WALLET BALANCE"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = EmeraldGlow
                                     )
@@ -294,7 +295,7 @@ fun HomeScreen(
                                         border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.5f))
                                     ) {
                                         Text(
-                                            text = if (walletCoins == 0) "NEW USER" else "AVAILABLE BALANCE",
+                                            text = QuickWinLanguage.text(if (walletCoins == 0) "NEW USER" else "AVAILABLE BALANCE"),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = EmeraldGlow,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -377,14 +378,14 @@ fun HomeScreen(
                                     tint = EmeraldGlow
                                 )
                                 Text(
-                                    text = "7-Task Challenge",
+                                    text = QuickWinLanguage.text("7-Task Challenge"),
                                     style = MaterialTheme.typography.titleLarge,
                                     color = PureWhite
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Complete all 7 tasks and submit to earn $0.07.",
+                                text = QuickWinLanguage.text("Complete all 7 tasks and submit to earn $0.07."),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = SlateLight
                             )
@@ -465,7 +466,7 @@ fun HomeScreen(
 
                     // Quick Navigation Cards
                     Text(
-                        text = "Quick Access",
+                        text = QuickWinLanguage.text("Quick Access"),
                         style = MaterialTheme.typography.titleMedium,
                         color = PureWhite
                     )
@@ -475,7 +476,7 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         QuickAccessTile(
-                            title = "Withdrawal",
+                            title = QuickWinLanguage.text("Withdrawal Request"),
                             subtitle = "$20 - $100",
                             icon = Icons.Rounded.AccountBalanceWallet,
                             onClick = { onNavigateRoute(QuickWinRoutes.WITHDRAWAL) },
@@ -483,7 +484,7 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f)
                         )
                         QuickAccessTile(
-                            title = "History",
+                            title = QuickWinLanguage.text("Transaction History"),
                             subtitle = "Dollar Wallet History",
                             icon = Icons.Rounded.History,
                             onClick = { onNavigateRoute(QuickWinRoutes.TRANSACTION_HISTORY) },
@@ -505,7 +506,7 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f)
                         )
                         QuickAccessTile(
-                            title = "Contact Us",
+                            title = QuickWinLanguage.text("Contact Us"),
                             subtitle = "Demo Support",
                             icon = Icons.Rounded.SupportAgent,
                             onClick = { onNavigateRoute(QuickWinRoutes.CONTACT) },
