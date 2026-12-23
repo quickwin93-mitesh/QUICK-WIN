@@ -198,6 +198,9 @@ fun QuickWinNavHost(
                 },
                 onBackClick = {
                     navController.popBackStack()
+                },
+                onMenuNavigate = { route ->
+                    navController.navigate(route) { launchSingleTop = true }
                 }
             )
         }
