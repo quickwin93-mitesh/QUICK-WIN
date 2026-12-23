@@ -338,7 +338,7 @@ fun WithdrawalScreen(
 
                         if (walletCoins < QuickWinConstants.MIN_WITHDRAWAL_COINS) {
                             Text(
-                                text = "Tip: New users start with 0 Coins. Complete Tasks 1–7 from the Home screen to earn +${QuickWinConstants.DEMO_CYCLE_REWARD_COINS} demo coins for testing.",
+                                text = "Complete all 7 tasks and submit the cycle to earn $0.07. Only one withdrawal request is allowed per calendar day.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = EmeraldGlow
                             )
