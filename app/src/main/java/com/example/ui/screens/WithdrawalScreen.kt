@@ -269,7 +269,7 @@ fun WithdrawalScreen(
                             leadingIcon = Icons.Rounded.MonetizationOn,
                             errorText = amountError,
                             keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
+                                keyboardType = KeyboardType.Decimal,
                                 imeAction = ImeAction.Next
                             ),
                             testTag = "withdrawal_amount_input"
