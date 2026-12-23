@@ -322,7 +322,8 @@ fun SequentialTaskScreen(
                         Text(
                             text = "Task ${task.stepNumber}: ${task.title}  •  " + listOf("Every step brings new opportunities.", "Stay focused and keep moving forward.", "Small efforts create big results.", "Believe in yourself and your journey.", "Consistency is the key to success.", "Keep learning, keep growing.", "Finish strong and celebrate your progress.")[task.stepNumber - 1],
                             style = MaterialTheme.typography.titleMedium,
-                            color = PureWhite
+                            color = PureWhite,
+                            maxLines = 2
                         )
 
                         if (task.youtubeVideoUrl.isNotBlank()) {
@@ -456,12 +457,12 @@ fun CustomerDetailsFormScreen(
             isSubmitting = true
             onSubmitForm(
                 CustomerDetailsSubmission(
-                    fullName = user?.fullName.orEmpty(),
-                    mobileNumber = user?.mobileNumber.orEmpty(),
+                    fullName = fullName,
+                    mobileNumber = mobileNumber,
                     address = user?.address.orEmpty(),
                     pinCode = user?.pinCode.orEmpty(),
                     upiMobileNumber = user?.upiMobileNumber.orEmpty(),
-                    remarks = ""
+                    remarks = remarks
                 )
             ) { adsReady ->
                 if (!adsReady) {
@@ -537,10 +538,28 @@ fun CustomerDetailsFormScreen(
                             color = PureWhite
                         )
 
-                        Text(
-                            text = "Confirm your name and contact details. You may add an optional message.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = SlateLight
+                        NavyTextField(
+                            value = fullName,
+                            onValueChange = { fullName = it },
+                            label = "Your Name",
+                            placeholder = "Your registered name",
+                            leadingIcon = Icons.Rounded.Person
+                        )
+                        NavyTextField(
+                            value = mobileNumber,
+                            onValueChange = { mobileNumber = it },
+                            label = "Mobile Number or Email",
+                            placeholder = "Your registered mobile number or email",
+                            leadingIcon = Icons.Rounded.PhoneAndroid
+                        )
+                        NavyTextField(
+                            value = remarks,
+                            onValueChange = { remarks = it },
+                            label = "Message (Optional)",
+                            placeholder = "Write a message",
+                            leadingIcon = Icons.Rounded.EditNote,
+                            singleLine = false,
+                            maxLines = 3
                         )
 
                         if (submitAdError != null || feedback is UiActionFeedback.Error) {
