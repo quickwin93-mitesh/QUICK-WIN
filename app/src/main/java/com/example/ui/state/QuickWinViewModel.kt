@@ -118,6 +118,7 @@ class QuickWinViewModel(
     }
 
     fun resetTaskSession() {
+        repository.beginNewCycle()
         _selectedTaskAnswers.value = emptyMap()
         _cycleFeedback.value = UiActionFeedback.Idle
     }
@@ -150,7 +151,7 @@ class QuickWinViewModel(
                     _selectedTaskAnswers.value = emptyMap()
 
                     _cycleFeedback.value = UiActionFeedback.Success(
-                        "Demo cycle submitted! +$awarded Demo Coins added to your wallet."
+                        "Transfer Successful! ${com.example.data.model.formatUsd(awarded)} added to your Available Balance."
                     )
                 }
                 .onFailure { err ->
@@ -175,7 +176,7 @@ class QuickWinViewModel(
                 upiMobileNumber.trim()
             ).onSuccess { tx ->
                 _withdrawalFeedback.value = UiActionFeedback.Success(
-                    "Demo request ${tx.id} logged for ${tx.amountCoins} coins (no real payout)."
+                    "Request ${tx.id} submitted for ${com.example.data.model.formatUsd(tx.amountCoins)}. Status: Pending review."
                 )
             }.onFailure { err ->
                 _withdrawalFeedback.value = UiActionFeedback.Error(
