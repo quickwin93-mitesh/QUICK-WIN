@@ -80,6 +80,9 @@ class DemoQuickWinRepository : QuickWinRepository {
                 cycleSubmitted = false
                 lastWithdrawalDate = null
                 preferences?.edit()?.putString("profile_mobile", mobileNumber)
+                    ?.remove("profile_full_name")?.remove("profile_address")
+                    ?.remove("profile_pin")?.remove("profile_upi")
+                    ?.putString("completed_task_numbers", "")
                     ?.putInt("wallet_cents", 0)?.putInt("completed_cycles", 0)
                     ?.putBoolean("cycle_submitted", false)?.remove("last_withdrawal_date")?.apply()
             }
