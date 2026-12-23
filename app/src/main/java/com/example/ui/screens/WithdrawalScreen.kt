@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.state.QuickWinLanguage
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -126,13 +128,13 @@ fun WithdrawalScreen(
             },
             title = {
                 Text(
-                    text = "Withdrawal Request Submitted",
+                    text = QuickWinLanguage.text("Withdrawal Request Submitted"),
                     style = MaterialTheme.typography.headlineMedium
                 )
             },
             text = {
                 Text(
-                    text = "${feedback.message}\n\nRequests are subject to manual review.",
+                    text = QuickWinLanguage.text("${feedback.message}\n\nRequests are subject to manual review."),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -144,12 +146,12 @@ fun WithdrawalScreen(
                     },
                     modifier = Modifier.testTag("withdrawal_view_history_button")
                 ) {
-                    Text("View History", color = EmeraldGlow, fontWeight = FontWeight.Bold)
+                    Text(QuickWinLanguage.text("View History"), color = EmeraldGlow, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = onClearFeedback) {
-                    Text("Done", color = PureWhite)
+                    Text(QuickWinLanguage.text("Done"), color = PureWhite)
                 }
             }
         )
@@ -159,7 +161,7 @@ fun WithdrawalScreen(
         containerColor = NavyDeep,
         topBar = {
             QuickWinBackTopBar(
-                title = "Withdrawal Request",
+                title = QuickWinLanguage.text("Withdrawal Request"),
                 onBackClick = onBackClick,
                 badgeText = "USD"
             )
@@ -198,7 +200,7 @@ fun WithdrawalScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = "Available Balance",
+                                    text = QuickWinLanguage.text("Available Balance"),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = SlateLight
                                 )
@@ -215,7 +217,7 @@ fun WithdrawalScreen(
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Text(
-                                    text = "USD",
+                                    text = QuickWinLanguage.text("USD"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = EmeraldGlow,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -228,12 +230,12 @@ fun WithdrawalScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             LimitPill(
-                                title = "Minimum",
+                                title = QuickWinLanguage.text("Minimum"),
                                 value = com.example.data.model.formatUsd(QuickWinConstants.MIN_WITHDRAWAL_COINS),
                                 modifier = Modifier.weight(1f)
                             )
                             LimitPill(
-                                title = "Maximum",
+                                title = QuickWinLanguage.text("Maximum"),
                                 value = com.example.data.model.formatUsd(QuickWinConstants.MAX_WITHDRAWAL_COINS),
                                 modifier = Modifier.weight(1f)
                             )
@@ -253,7 +255,7 @@ fun WithdrawalScreen(
                         modifier = Modifier.padding(18.dp)
                     ) {
                         Text(
-                            text = "Withdrawal Details",
+                            text = QuickWinLanguage.text("Withdrawal Details"),
                             style = MaterialTheme.typography.titleLarge,
                             color = PureWhite
                         )
@@ -264,8 +266,8 @@ fun WithdrawalScreen(
                                 coinsInput = input.filter { it.isDigit() || it == '.' }.take(6)
                                 amountError = null
                             },
-                            label = "Withdrawal Amount ($20 - $100)",
-                            placeholder = "Enter amount, e.g. 20.00",
+                            label = QuickWinLanguage.text("Withdrawal Amount ($20 - $100)"),
+                            placeholder = QuickWinLanguage.text("Enter amount, e.g. 20.00"),
                             leadingIcon = Icons.Rounded.MonetizationOn,
                             errorText = amountError,
                             keyboardOptions = KeyboardOptions(
@@ -276,7 +278,7 @@ fun WithdrawalScreen(
                         )
 
                         Text(
-                            text = "Quick Select ($)",
+                            text = QuickWinLanguage.text("Quick Select ($)"),
                             style = MaterialTheme.typography.labelMedium,
                             color = SlateLight
                         )
@@ -293,7 +295,7 @@ fun WithdrawalScreen(
                                         coinsInput = preset.toString()
                                         amountError = null
                                     },
-                                    label = { Text("\$preset") },
+                                    label = { Text(QuickWinLanguage.text("\$preset")) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         containerColor = NavySurface,
                                         labelColor = SlateLight,
@@ -317,8 +319,8 @@ fun WithdrawalScreen(
                                 upiMobile = input.filter { it.isDigit() }.take(10)
                                 upiError = null
                             },
-                            label = "UPI Mobile Number",
-                            placeholder = "10-digit UPI mobile number",
+                            label = QuickWinLanguage.text("UPI Mobile Number"),
+                            placeholder = QuickWinLanguage.text("10-digit UPI mobile number"),
                             leadingIcon = Icons.Rounded.PhoneAndroid,
                             errorText = upiError,
                             keyboardOptions = KeyboardOptions(
@@ -338,14 +340,14 @@ fun WithdrawalScreen(
 
                         if (walletCoins < QuickWinConstants.MIN_WITHDRAWAL_COINS) {
                             Text(
-                                text = "Complete all 7 tasks and submit the cycle to earn $0.07. Only one withdrawal request is allowed per calendar day.",
+                                text = QuickWinLanguage.text("Complete all 7 tasks and submit the cycle to earn $0.07. Only one withdrawal request is allowed per calendar day."),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = EmeraldGlow
                             )
                         }
 
                         EmeraldPrimaryButton(
-                            text = "Submit Withdrawal Request",
+                            text = QuickWinLanguage.text("Submit Withdrawal Request"),
                             onClick = ::attemptSubmit,
                             icon = Icons.Rounded.AccountBalanceWallet,
                             testTag = "withdrawal_submit_button"
