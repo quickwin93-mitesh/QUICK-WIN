@@ -26,9 +26,9 @@ enum class TransactionType {
 }
 
 enum class TransactionStatus(val label: String) {
-    DEMO_CREDITED("Demo Credited"),
-    DEMO_PENDING("Demo Pending"),
-    DEMO_COMPLETED("Demo Sample")
+    DEMO_CREDITED("Available"),
+    DEMO_PENDING("Pending Review"),
+    DEMO_COMPLETED("Sample")
 }
 
 data class DemoTransaction(
