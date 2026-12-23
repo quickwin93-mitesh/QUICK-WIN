@@ -205,7 +205,7 @@ class DemoQuickWinRepository : QuickWinRepository {
         ) {
             return Result.failure(
                 IllegalArgumentException(
-                    "Request must be between ${QuickWinConstants.MIN_WITHDRAWAL_COINS} and ${QuickWinConstants.MAX_WITHDRAWAL_COINS} coins."
+                    "Request must be between ${com.example.data.model.formatUsd(QuickWinConstants.MIN_WITHDRAWAL_COINS)} and ${com.example.data.model.formatUsd(QuickWinConstants.MAX_WITHDRAWAL_COINS)}."
                 )
             )
         }
@@ -215,7 +215,7 @@ class DemoQuickWinRepository : QuickWinRepository {
         }
         if (amountCoins > _walletCoins.value) {
             return Result.failure(
-                IllegalStateException("Insufficient demo coins in your wallet.")
+                IllegalStateException("Insufficient Available Balance.")
             )
         }
 
