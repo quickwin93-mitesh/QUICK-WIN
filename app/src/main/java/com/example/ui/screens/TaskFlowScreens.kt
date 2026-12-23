@@ -166,7 +166,7 @@ fun SequentialTaskScreen(
                 navigationIcon = { },
                 title = {
                     Text(
-                        text = "Wallet: ${com.example.data.model.formatUsd(walletBalanceCents)}",
+                        text = "${QuickWinLanguage.text("Wallet")}: ${com.example.data.model.formatUsd(walletBalanceCents)}",
                         color = PureWhite,
                         fontWeight = FontWeight.Bold
                     )
@@ -189,13 +189,14 @@ fun SequentialTaskScreen(
                                 "Contact Us" to QuickWinRoutes.CONTACT
                             ).forEach { (label, route) ->
                                 DropdownMenuItem(
-                                    text = { Text(label) },
+                                    text = { Text(QuickWinLanguage.text(label)) },
                                     onClick = {
                                         taskMenuExpanded = false
                                         onMenuNavigate(route)
                                     }
                                 )
                             }
+                            QuickWinLanguagePicker()
                         }
                     }
                 },
