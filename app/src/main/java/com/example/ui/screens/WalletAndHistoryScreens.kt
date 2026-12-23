@@ -93,7 +93,7 @@ fun WalletScreen(
             QuickWinBackTopBar(
                 title = "Dollar Wallet",
                 onBackClick = onBackClick,
-                badgeText = "DEMO"
+                badgeText = "USD"
             )
         }
     ) { innerPadding ->
@@ -312,7 +312,7 @@ fun TransactionHistoryScreen(
             QuickWinBackTopBar(
                 title = "Transaction History",
                 onBackClick = onBackClick,
-                badgeText = "DEMO"
+                badgeText = "USD"
             )
         }
     ) { innerPadding ->
@@ -332,8 +332,10 @@ fun TransactionHistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp)
                 ) {
-                    DemoPrototypeBanner(
-                        text = "Clearly labelled demo ledger. No real financial transactions are represented."
+                    Text(
+                        text = "Dollar transaction ledger • All amounts are shown in USD.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateLight
                     )
 
                     // Toggle sample demo entries for immediate preview
@@ -350,7 +352,7 @@ fun TransactionHistoryScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Preview Sample Demo Entries",
+                                    text = "Preview Sample Entries",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = PureWhite
                                 )
