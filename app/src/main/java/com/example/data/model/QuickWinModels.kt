@@ -1,11 +1,15 @@
 package com.example.data.model
 
 object QuickWinConstants {
-    const val MIN_WITHDRAWAL_COINS = 50
-    const val MAX_WITHDRAWAL_COINS = 5000
-    const val DEMO_CYCLE_REWARD_COINS = 10
+    const val MIN_WITHDRAWAL_COINS = 2000 // $20.00 in cents
+    const val MAX_WITHDRAWAL_COINS = 10000 // $100.00 in cents
+    const val DEMO_CYCLE_REWARD_COINS = 7 // $0.07 in cents
+    const val TASK_REWARD_CENTS = 1
     const val TOTAL_TASKS = 7
 }
+
+fun formatUsd(cents: Int): String = String.format(java.util.Locale.US, "$%.2f", cents / 100.0)
+
 
 data class UserProfile(
     val fullName: String,
