@@ -831,7 +831,7 @@ private fun QuickWinYouTubePlayer(
                             view.evaluateJavascript(watchScript, null)
                         }
                     }
-                    loadUrl("https://m.youtube.com/watch?v=$videoId&autoplay=1")
+                    loadUrl("https://m.youtube.com/shorts/$videoId?autoplay=1")
                 }
             },
             update = { }
