@@ -763,7 +763,7 @@ private fun QuickWinYouTubePlayer(
         AndroidView(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(640.dp)
+                .height(680.dp)
                 .clip(RoundedCornerShape(14.dp)),
             factory = { viewContext ->
                 WebView(viewContext).apply {
@@ -809,19 +809,43 @@ private fun QuickWinYouTubePlayer(
                         <html>
                         <head>
                           <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+                          <meta name="referrer" content="strict-origin-when-cross-origin">
                           <style>
                             html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
                             #player { width:100%; height:100%; }
+                            #qwPlayButton {
+                              position:absolute; z-index:20; left:50%; top:50%;
+                              transform:translate(-50%,-50%); border:0; border-radius:28px;
+                              padding:14px 24px; background:#16a765; color:#fff;
+                              font-size:16px; font-weight:700; letter-spacing:.5px;
+                            }
+                            #qwStatus {
+                              position:absolute; z-index:21; left:8px; right:8px; bottom:8px;
+                              color:#fff; background:rgba(0,0,0,.72); padding:6px 8px;
+                              font:12px sans-serif; text-align:center; display:none;
+                            }
                           </style>
                         </head>
                         <body>
                           <div id="player"></div>
+                          <button id="qwPlayButton" type="button" onclick="qwStartPlayback()" disabled>▶  TAP TO PLAY</button>
+                          <div id="qwStatus"></div>
                           <script>
                             var qwPlayer;
                             var qwPlayedSeconds = 0;
                             var qwLastVideoTime = null;
                             var qwCompleted = false;
                             var qwPlayerState = -1;
+
+                            function qwStartPlayback() {
+                              if (qwPlayer && typeof qwPlayer.playVideo === 'function') {
+                                qwPlayer.playVideo();
+                                document.getElementById('qwStatus').style.display = 'none';
+                              } else {
+                                document.getElementById('qwStatus').textContent = 'Connecting to YouTube player…';
+                                document.getElementById('qwStatus').style.display = 'block';
+                              }
+                            }
 
                             function onYouTubeIframeAPIReady() {
                               qwPlayer = new YT.Player('player', {
@@ -834,10 +858,12 @@ private fun QuickWinYouTubePlayer(
                                   rel: 0,
                                   fs: 1,
                                   enablejsapi: 1,
-                                  origin: 'https://www.youtube.com'
+                                  origin: 'https://quickwin.local'
                                 },
                                 events: {
                                   onReady: function() {
+                                    document.getElementById('qwPlayButton').disabled = false;
+                                    document.getElementById('qwStatus').style.display = 'none';
                                     setInterval(function() {
                                       if (!qwPlayer || qwCompleted || qwPlayerState !== YT.PlayerState.PLAYING) return;
                                       var current = qwPlayer.getCurrentTime();
@@ -855,13 +881,22 @@ private fun QuickWinYouTubePlayer(
                                   },
                                   onStateChange: function(event) {
                                     qwPlayerState = event.data;
+                                    var playButton = document.getElementById('qwPlayButton');
                                     if (event.data === YT.PlayerState.PLAYING) {
                                       qwLastVideoTime = qwPlayer.getCurrentTime();
+                                      playButton.style.display = 'none';
+                                      document.getElementById('qwStatus').style.display = 'none';
                                     } else {
                                       qwLastVideoTime = null;
+                                      if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                                        playButton.style.display = 'block';
+                                      }
                                     }
                                   },
                                   onError: function(event) {
+                                    document.getElementById('qwStatus').textContent =
+                                      'YouTube could not play this video here (error ' + event.data + ').';
+                                    document.getElementById('qwStatus').style.display = 'block';
                                     QuickWinBridge.onYouTubePlayerError(event.data);
                                   }
                                 }
@@ -873,7 +908,7 @@ private fun QuickWinYouTubePlayer(
                         </html>
                     """.trimIndent()
                     loadDataWithBaseURL(
-                        "https://www.youtube.com",
+                        "https://quickwin.local",
                         playerHtml,
                         "text/html",
                         "UTF-8",
