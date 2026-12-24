@@ -162,21 +162,25 @@ fun QuickWinNavHost(
             val stepNumber = (backStackEntry.arguments?.getInt("stepNumber") ?: 1)
                 .coerceIn(1, QuickWinConstants.TOTAL_TASKS)
             val task = viewModel.tasks[stepNumber - 1]
-            var completedTaskAds by rememberSaveable(stepNumber, completedCycles) { mutableStateOf(QuickWinLocalStore.preferences()?.getInt("task_${completedCycles}_${stepNumber}_ads", 0) ?: 0) }
+            var completedTaskAds by rememberSaveable(stepNumber, completedCycles) { mutableStateOf(QuickWinLocalStore.preferences()?.getInt("task_${completedCycles}_${stepNumber}_ads_v2", 0) ?: 0) }
             var taskAdLoading by rememberSaveable(stepNumber) { mutableStateOf(false) }
             val startSingleTaskAd: (Int) -> Unit = { adIndex ->
-                if (adIndex == completedTaskAds && completedTaskAds < 4 && !taskAdLoading && activity != null) {
+                if (adIndex == completedTaskAds && completedTaskAds < 3 && !taskAdLoading && activity != null) {
                     taskAdLoading = true
-                    QuickWinAdManager.showSingleTaskAd(activity) { shown ->
+                    val showTaskAd: ((Boolean) -> Unit) -> Unit = { callback ->
+                        if (adIndex == 1) QuickWinAdManager.showTaskRewardedInterstitial(activity, callback)
+                        else QuickWinAdManager.showTaskRewardedVideo(activity, callback)
+                    }
+                    showTaskAd { shown ->
                         activity.runOnUiThread {
                             taskAdLoading = false
                             if (shown && adIndex == completedTaskAds) {
-                                completedTaskAds = (adIndex + 1).coerceAtMost(4)
-                                QuickWinLocalStore.preferences()?.edit()?.putInt("task_${completedCycles}_${stepNumber}_ads", completedTaskAds)?.apply()
-                                android.util.Log.i("QuickWinFlow", "Task $stepNumber ad ${adIndex + 1}/4 marked complete")
+                                completedTaskAds = (adIndex + 1).coerceAtMost(3)
+                                QuickWinLocalStore.preferences()?.edit()?.putInt("task_${completedCycles}_${stepNumber}_ads_v2", completedTaskAds)?.apply()
+                                android.util.Log.i("QuickWinFlow", "Task $stepNumber ad ${adIndex + 1}/3 marked complete")
                             } else if (!shown) {
-                                android.util.Log.w("QuickWinFlow", "Task $stepNumber ad ${adIndex + 1}/4 not completed; keeping step locked")
-                                Toast.makeText(activity, "Ad ${adIndex + 1} of 4 was not completed. Please retry this ad.", Toast.LENGTH_SHORT).show()
+                                android.util.Log.w("QuickWinFlow", "Task $stepNumber ad ${adIndex + 1}/3 not completed; keeping step locked")
+                                Toast.makeText(activity, "Ad ${adIndex + 1} of 3 was not completed. Please retry this ad.", Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
@@ -205,7 +209,7 @@ fun QuickWinNavHost(
                             navController.navigate(QuickWinRoutes.CUSTOMER_FORM)
                         }
                     }
-                    if (completedTaskAds == 4) continueToNext()
+                    if (completedTaskAds == 3) continueToNext()
                 },
                 onMenuNavigate = { route ->
                     navController.navigate(route) { launchSingleTop = true }
