@@ -454,30 +454,6 @@ fun QuickWinDrawerContent(
                     }
                 }
                 Spacer(modifier = Modifier.height(14.dp))
-                Surface(
-                    color = NavyCard,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, NavyBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
-                        Text(
-                            text = QuickWinLanguage.text("Demo Wallet"),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = SlateLight
-                        )
-                        Text(
-                            text = QuickWinLanguage.text("$walletCoins Coins"),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = EmeraldGlow,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
             }
         }
 
