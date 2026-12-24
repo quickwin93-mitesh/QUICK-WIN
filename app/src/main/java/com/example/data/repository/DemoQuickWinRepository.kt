@@ -124,7 +124,8 @@ class DemoQuickWinRepository : QuickWinRepository {
             actionPrompt = "Select your focus goal for this demo session:",
             options = listOf("Explore UI Flow", "Test Wallet Ledger", "Preview Task Rewards"),
             previewBonusCoins = 10,
-            youtubeVideoUrl = "https://youtube.com/shorts/FncJUroBoVA"
+            youtubeVideoUrl = "https://youtube.com/shorts/FncJUroBoVA",
+            secondYoutubeVideoUrl = "https://youtube.com/shorts/cmb28SRCCc8?si=B_-uhOl7_Rx0ko15"
         ),
         TaskStep(
             stepNumber = 2,
@@ -134,7 +135,8 @@ class DemoQuickWinRepository : QuickWinRepository {
             actionPrompt = "Choose your preferred communication mode (demo):",
             options = listOf("SMS Updates", "In-App Alerts", "Email Summary"),
             previewBonusCoins = 10,
-            youtubeVideoUrl = "https://youtube.com/shorts/T9lrJZ20eyI"
+            youtubeVideoUrl = "https://youtube.com/shorts/T9lrJZ20eyI",
+            secondYoutubeVideoUrl = "https://youtube.com/shorts/LNpzvbs0TfY?si=8xo83LdjdgJEvJsW"
         ),
         TaskStep(
             stepNumber = 3,
@@ -144,7 +146,8 @@ class DemoQuickWinRepository : QuickWinRepository {
             actionPrompt = "Pick the dashboard insight you value most:",
             options = listOf("Instant Balance Card", "Clear Activity Feed", "Bilingual Policy Access"),
             previewBonusCoins = 15,
-            youtubeVideoUrl = "https://youtube.com/shorts/k7M0DwiroXM"
+            youtubeVideoUrl = "https://youtube.com/shorts/k7M0DwiroXM",
+            secondYoutubeVideoUrl = "https://youtube.com/shorts/HmziCEL5uZg?si=oTI_RdKcebF5m8Aw"
         ),
         TaskStep(
             stepNumber = 4,
@@ -154,7 +157,8 @@ class DemoQuickWinRepository : QuickWinRepository {
             actionPrompt = "Which app time slot fits your daily routine?",
             options = listOf("Morning (8 AM - 11 AM)", "Afternoon (1 PM - 4 PM)", "Evening (6 PM - 9 PM)"),
             previewBonusCoins = 15,
-            youtubeVideoUrl = "https://youtube.com/shorts/UnKP-mrtpaw"
+            youtubeVideoUrl = "https://youtube.com/shorts/UnKP-mrtpaw",
+            secondYoutubeVideoUrl = "https://youtube.com/shorts/2UI90TxroX8?si=3S9qZ9_QxstlXZu7"
         ),
         TaskStep(
             stepNumber = 5,
@@ -164,7 +168,8 @@ class DemoQuickWinRepository : QuickWinRepository {
             actionPrompt = "Acknowledge the demo security guideline:",
             options = listOf("Never Share OTP / PIN", "Verify UPI Number Only", "Prototype Demo Mode"),
             previewBonusCoins = 15,
-            youtubeVideoUrl = "https://youtube.com/shorts/NMLbi5m9FlU"
+            youtubeVideoUrl = "https://youtube.com/shorts/NMLbi5m9FlU",
+            secondYoutubeVideoUrl = "https://youtube.com/shorts/UgOig3RloGE?si=J9C_1FKPgXw95XBx"
         ),
         TaskStep(
             stepNumber = 6,
@@ -174,7 +179,8 @@ class DemoQuickWinRepository : QuickWinRepository {
             actionPrompt = "Confirm the allowed demo request range:",
             options = listOf("50 - 5000 Demo Coins", "No Real Cash Payouts", "Review Before Submit"),
             previewBonusCoins = 15,
-            youtubeVideoUrl = "https://youtube.com/shorts/LNpzvbs0TfY"
+            youtubeVideoUrl = "https://youtube.com/shorts/LNpzvbs0TfY",
+            secondYoutubeVideoUrl = "https://youtube.com/shorts/Tmoz5ctgn7Q?si=-LIL5jjJYneQRicf"
         ),
         TaskStep(
             stepNumber = 7,
@@ -184,7 +190,8 @@ class DemoQuickWinRepository : QuickWinRepository {
             actionPrompt = "Select completion readiness status:",
             options = listOf("Ready for Details Form", "Double-Checked Info", "Complete Demo Cycle"),
             previewBonusCoins = 20,
-            youtubeVideoUrl = "https://youtube.com/shorts/pgSAzg3nna0"
+            youtubeVideoUrl = "https://youtube.com/shorts/pgSAzg3nna0",
+            secondYoutubeVideoUrl = "https://youtube.com/shorts/PEseMaQzja8?si=UrKCCRF9zYq8HgdZ"
         )
     )
 
