@@ -757,11 +757,13 @@ private fun QuickWinYouTubePlayer(
             ?: videoUrl.substringAfterLast('/').substringBefore('?')
         ).orEmpty().take(11)
 
+    // Use YouTube's supported IFrame Player API instead of loading the mobile
+    // Shorts webpage. The Shorts webpage often renders only its thumbnail in WebView.
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         AndroidView(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(640.dp)
+                .height(260.dp)
                 .clip(RoundedCornerShape(14.dp)),
             factory = { viewContext ->
                 WebView(viewContext).apply {
@@ -783,7 +785,13 @@ private fun QuickWinYouTubePlayer(
                         fun onThirtyFiveSecondsPlayed() {
                             Handler(Looper.getMainLooper()).post { onVideoCompleted() }
                         }
+
+                        @JavascriptInterface
+                        fun onYouTubePlayerError(errorCode: Int) {
+                            android.util.Log.e("QuickWinVideo", "YouTube IFrame player error: $errorCode")
+                        }
                     }, "QuickWinBridge")
+
                     webViewClient = object : WebViewClient() {
                         override fun onReceivedError(
                             view: WebView,
@@ -791,48 +799,92 @@ private fun QuickWinYouTubePlayer(
                             error: android.webkit.WebResourceError
                         ) {
                             if (request.isForMainFrame) {
-                                android.util.Log.e("QuickWinVideo", "YouTube page error: ${error.description}")
+                                android.util.Log.e("QuickWinVideo", "YouTube player page error: ${error.description}")
                             }
                         }
-
-                        override fun onPageFinished(view: WebView, url: String) {
-                            super.onPageFinished(view, url)
-                            // Mobile YouTube Watch Page (not the IFrame API). Count only
-                            // real foreground playback time; pause/seek does not add time.
-                            val watchScript = """
-                                (function() {
-                                  if (window.__qwWatchTimer) clearInterval(window.__qwWatchTimer);
-                                  var playedMs = 0;
-                                  var last = Date.now();
-                                  var completed = false;
-                                  window.__qwWatchTimer = setInterval(function() {
-                                    var now = Date.now();
-                                    var delta = Math.min(now - last, 1200);
-                                    last = now;
-                                    var video = document.querySelector('video');
-                                    if (video && !video.paused && !video.ended &&
-                                        document.visibilityState === 'visible') {
-                                      playedMs += delta;
-                                    }
-                                    if (!completed && playedMs >= 35000) {
-                                      completed = true;
-                                      clearInterval(window.__qwWatchTimer);
-                                      QuickWinBridge.onThirtyFiveSecondsPlayed();
-                                    }
-                                  }, 500);
-                                })();
-                            """.trimIndent()
-                            view.evaluateJavascript(watchScript, null)
-                        }
                     }
-                    loadUrl("https://m.youtube.com/shorts/$videoId")
+
+                    val playerHtml = """
+                        <!doctype html>
+                        <html>
+                        <head>
+                          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+                          <style>
+                            html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
+                            #player { width:100%; height:100%; }
+                          </style>
+                        </head>
+                        <body>
+                          <div id="player"></div>
+                          <script>
+                            var qwPlayer;
+                            var qwPlayedSeconds = 0;
+                            var qwLastVideoTime = null;
+                            var qwCompleted = false;
+                            var qwPlayerState = -1;
+
+                            function onYouTubeIframeAPIReady() {
+                              qwPlayer = new YT.Player('player', {
+                                width: '100%',
+                                height: '100%',
+                                videoId: '$videoId',
+                                playerVars: {
+                                  playsinline: 1,
+                                  controls: 1,
+                                  rel: 0,
+                                  fs: 1,
+                                  enablejsapi: 1,
+                                  origin: 'https://www.youtube.com'
+                                },
+                                events: {
+                                  onReady: function() {
+                                    setInterval(function() {
+                                      if (!qwPlayer || qwCompleted || qwPlayerState !== YT.PlayerState.PLAYING) return;
+                                      var current = qwPlayer.getCurrentTime();
+                                      if (qwLastVideoTime !== null) {
+                                        var delta = current - qwLastVideoTime;
+                                        // Count only normally advancing playback; seeking and buffering do not count.
+                                        if (delta > 0 && delta <= 1.5) qwPlayedSeconds += delta;
+                                      }
+                                      qwLastVideoTime = current;
+                                      if (qwPlayedSeconds >= 35) {
+                                        qwCompleted = true;
+                                        QuickWinBridge.onThirtyFiveSecondsPlayed();
+                                      }
+                                    }, 250);
+                                  },
+                                  onStateChange: function(event) {
+                                    qwPlayerState = event.data;
+                                    if (event.data === YT.PlayerState.PLAYING) {
+                                      qwLastVideoTime = qwPlayer.getCurrentTime();
+                                    } else {
+                                      qwLastVideoTime = null;
+                                    }
+                                  },
+                                  onError: function(event) {
+                                    QuickWinBridge.onYouTubePlayerError(event.data);
+                                  }
+                                }
+                              });
+                            }
+                          </script>
+                          <script src="https://www.youtube.com/iframe_api"></script>
+                        </body>
+                        </html>
+                    """.trimIndent()
+                    loadDataWithBaseURL(
+                        "https://www.youtube.com",
+                        playerHtml,
+                        "text/html",
+                        "UTF-8",
+                        null
+                    )
                 }
             },
             update = { }
         )
     }
 }
-
 
 @Composable
 private fun CelebrationConfetti() {
