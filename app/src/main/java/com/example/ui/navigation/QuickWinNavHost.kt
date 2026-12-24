@@ -167,6 +167,9 @@ fun QuickWinNavHost(
             val startSingleTaskAd: (Int) -> Unit = { adIndex ->
                 if (adIndex == completedTaskAds && completedTaskAds < 3 && !taskAdLoading && activity != null) {
                     taskAdLoading = true
+                    // Each WATCH AD button requests exactly ONE Unity ad.
+                    // After ad 1/video 1, ad 2/video 2, and ad 3, the UI gates
+                    // the next step on the matching ad completion and video timer.
                     val showTaskAd: ((Boolean) -> Unit) -> Unit = { callback ->
                         if (adIndex == 1) QuickWinAdManager.showTaskRewardedInterstitial(activity, callback)
                         else QuickWinAdManager.showTaskRewardedVideo(activity, callback)
