@@ -125,10 +125,11 @@ fun SequentialTaskScreen(
     taskAdLoading: Boolean,
     onStartTaskAd: (Int) -> Unit
 ) {
-    var videoCompleted by rememberSaveable(task.stepNumber, cycleNumber) { mutableStateOf(QuickWinLocalStore.preferences()?.getBoolean("task_${cycleNumber}_${task.stepNumber}_video", false) ?: false) }
+    var videoCompleted by rememberSaveable(task.stepNumber, cycleNumber) { mutableStateOf(QuickWinLocalStore.preferences()?.getBoolean("task_${cycleNumber}_${task.stepNumber}_video1_v2", false) ?: false) }
+    var secondVideoCompleted by rememberSaveable(task.stepNumber, cycleNumber) { mutableStateOf(QuickWinLocalStore.preferences()?.getBoolean("task_${cycleNumber}_${task.stepNumber}_video2_v2", false) ?: false) }
     val totalSteps = QuickWinConstants.TOTAL_TASKS
     val progress = task.stepNumber.toFloat() / totalSteps.toFloat()
-    val allTaskAdsCompleted = completedTaskAds >= 4
+    val allTaskAdsCompleted = completedTaskAds >= 3
     var taskMenuExpanded by remember { mutableStateOf(false) }
     var showTaskCongratulations by rememberSaveable(task.stepNumber, cycleNumber) { mutableStateOf(false) }
 
@@ -330,7 +331,16 @@ fun SequentialTaskScreen(
                             softWrap = false
                         )
 
-                        if (task.youtubeVideoUrl.isNotBlank()) {
+                        TaskAdStepBox(
+                            adNumber = 1,
+                            completed = completedTaskAds >= 1,
+                            active = completedTaskAds == 0 && !taskAdLoading,
+                            loading = completedTaskAds == 0 && taskAdLoading,
+                            enabled = completedTaskAds == 0 && !taskAdLoading,
+                            onClick = { onStartTaskAd(0) }
+                        )
+
+                        if (completedTaskAds >= 1 && task.youtubeVideoUrl.isNotBlank()) {
                             Text(
                                 text = QuickWinLanguage.text("Watch this video inside QUICK WIN"),
                                 style = MaterialTheme.typography.labelSmall,
@@ -341,48 +351,69 @@ fun SequentialTaskScreen(
                                 videoUrl = task.youtubeVideoUrl,
                                 onVideoCompleted = {
                                     videoCompleted = true
-                                    QuickWinLocalStore.preferences()?.edit()?.putBoolean("task_${cycleNumber}_${task.stepNumber}_video", true)?.apply()
+                                    QuickWinLocalStore.preferences()?.edit()?.putBoolean("task_${cycleNumber}_${task.stepNumber}_video1_v2", true)?.apply()
                                 }
                             )
+                            TaskRequirementStatus(
+                                label = QuickWinLanguage.text("Video 1 Status"),
+                                complete = videoCompleted,
+                                waitingText = "Watch 35 seconds of active video playback"
+                            )
+                        }
+
+                        if (completedTaskAds >= 1) {
+                            TaskAdStepBox(
+                                adNumber = 2,
+                                completed = completedTaskAds >= 2,
+                                active = videoCompleted && completedTaskAds == 1 && !taskAdLoading,
+                                loading = videoCompleted && completedTaskAds == 1 && taskAdLoading,
+                                enabled = videoCompleted && completedTaskAds == 1 && !taskAdLoading,
+                                onClick = { onStartTaskAd(1) }
+                            )
+                        }
+
+                        if (completedTaskAds >= 2 && task.secondYoutubeVideoUrl.isNotBlank()) {
                             Text(
-                                text = if (videoCompleted) "Video Status: Completed" else "Video Status: In progress — play the full video with sound",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (videoCompleted) EmeraldGlow else SlateLight
+                                text = QuickWinLanguage.text("Watch this video inside QUICK WIN"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SlateLight,
+                                fontWeight = FontWeight.Medium
+                            )
+                            QuickWinYouTubePlayer(
+                                videoUrl = task.secondYoutubeVideoUrl,
+                                onVideoCompleted = {
+                                    secondVideoCompleted = true
+                                    QuickWinLocalStore.preferences()?.edit()?.putBoolean("task_${cycleNumber}_${task.stepNumber}_video2_v2", true)?.apply()
+                                }
+                            )
+                            TaskRequirementStatus(
+                                label = QuickWinLanguage.text("Video 2 Status"),
+                                complete = secondVideoCompleted,
+                                waitingText = "Watch 35 seconds of active video playback"
+                            )
+                        }
+
+                        if (completedTaskAds >= 2) {
+                            TaskAdStepBox(
+                                adNumber = 3,
+                                completed = completedTaskAds >= 3,
+                                active = secondVideoCompleted && completedTaskAds == 2 && !taskAdLoading,
+                                loading = secondVideoCompleted && completedTaskAds == 2 && taskAdLoading,
+                                enabled = secondVideoCompleted && completedTaskAds == 2 && !taskAdLoading,
+                                onClick = { onStartTaskAd(2) }
                             )
                         }
 
                         Text(
-                            text = QuickWinLanguage.text("Watch the video and complete all required ads in order to unlock the next task. Each completed task adds $0.01 to Pending Rewards."),
+                            text = QuickWinLanguage.text("Complete both 35-second videos and all three ads in order to unlock the next task. Each completed task adds $0.01 to Pending Rewards."),
                             style = MaterialTheme.typography.bodySmall,
                             color = SlateMuted
-                        )
-
-                        TaskRequirementStatus(
-                            label = QuickWinLanguage.text("Video Status"),
-                            complete = videoCompleted,
-                            waitingText = "Watch 35 seconds of active video playback"
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Text(
-                    text = QuickWinLanguage.text("Complete the required ads in order"),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = PureWhite,
-                    fontWeight = FontWeight.SemiBold
-                )
-                for (adIndex in 0 until 4) {
-                    TaskAdStepBox(
-                        adNumber = adIndex + 1,
-                        completed = adIndex < completedTaskAds,
-                        active = videoCompleted && adIndex == completedTaskAds && !taskAdLoading,
-                        loading = videoCompleted && adIndex == completedTaskAds && taskAdLoading,
-                        enabled = videoCompleted && adIndex == completedTaskAds && !taskAdLoading,
-                        onClick = { onStartTaskAd(adIndex) }
-                    )
-                }
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -399,7 +430,7 @@ fun SequentialTaskScreen(
                                 task.options.firstOrNull()?.let(onSelectOption)
                                 showTaskCongratulations = true
                             },
-                            enabled = videoCompleted && allTaskAdsCompleted,
+                            enabled = videoCompleted && secondVideoCompleted && allTaskAdsCompleted,
                             icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             testTag = "task_next_button"
                         )
@@ -408,7 +439,14 @@ fun SequentialTaskScreen(
 
                 if (selectedOption == null) {
                     Text(
-                        text = if (!videoCompleted) "Watch the video to unlock the ads." else "Complete all required ads in order to unlock the next step.",
+                        text = when {
+                            completedTaskAds == 0 -> "Complete Watch Ad 1 to unlock Video 1."
+                            !videoCompleted -> "Watch Video 1 for 35 seconds to unlock Watch Ad 2."
+                            completedTaskAds == 1 -> "Complete Watch Ad 2 to unlock Video 2."
+                            !secondVideoCompleted -> "Watch Video 2 for 35 seconds to unlock Watch Ad 3."
+                            completedTaskAds < 3 -> "Complete Watch Ad 3 to unlock the next task."
+                            else -> "All task steps are complete."
+                        },
                         style = MaterialTheme.typography.labelMedium,
                         color = SlateMuted
                     )
