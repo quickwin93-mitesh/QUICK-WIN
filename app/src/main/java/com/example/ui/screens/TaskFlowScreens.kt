@@ -324,8 +324,8 @@ fun SequentialTaskScreen(
                         Text(
                             text = listOf("Every step brings new opportunities.", "Stay focused and keep moving forward.", "Small efforts create big results.", "Believe in yourself and your journey.", "Consistency is the key to success.", "Keep learning, keep growing.", "Finish strong and celebrate your progress.")[task.stepNumber - 1],
                             style = MaterialTheme.typography.titleMedium,
-                            color = PureWhite,
-                            fontWeight = FontWeight.SemiBold,
+                            color = EmeraldGlow,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -333,9 +333,9 @@ fun SequentialTaskScreen(
                         if (task.youtubeVideoUrl.isNotBlank()) {
                             Text(
                                 text = QuickWinLanguage.text("Watch this video inside QUICK WIN"),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = PureWhite,
-                                fontWeight = FontWeight.SemiBold
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SlateLight,
+                                fontWeight = FontWeight.Medium
                             )
                             QuickWinYouTubePlayer(
                                 videoUrl = task.youtubeVideoUrl,
