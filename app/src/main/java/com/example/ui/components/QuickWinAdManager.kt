@@ -21,8 +21,16 @@ object QuickWinAdManager {
         showUnitySequence(activity, adCount = 1, placementId = QuickWinAdConfig.UNITY_REWARDED_PLACEMENT, onFinished = onFinished)
     }
 
+    fun showTaskRewardedVideo(activity: Activity, onFinished: (Boolean) -> Unit) {
+        showUnitySequence(activity, adCount = 1, placementId = QuickWinAdConfig.UNITY_REWARDED_PLACEMENT, onFinished = onFinished)
+    }
+
+    fun showTaskRewardedInterstitial(activity: Activity, onFinished: (Boolean) -> Unit) {
+        showUnitySequence(activity, adCount = 1, placementId = QuickWinAdConfig.UNITY_INTERSTITIAL_PLACEMENT, onFinished = onFinished)
+    }
+
     fun showGoAds(activity: Activity, onFinished: (Boolean) -> Unit) {
-        showUnitySequence(activity, adCount = 1, onFinished = onFinished)
+        showTaskRewardedInterstitial(activity, onFinished)
     }
 
     fun showTaskTransitionAds(activity: Activity, onFinished: (Boolean) -> Unit) {
