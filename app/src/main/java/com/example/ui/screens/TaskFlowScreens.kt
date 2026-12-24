@@ -763,7 +763,7 @@ private fun QuickWinYouTubePlayer(
         AndroidView(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(260.dp)
+                .height(640.dp)
                 .clip(RoundedCornerShape(14.dp)),
             factory = { viewContext ->
                 WebView(viewContext).apply {
