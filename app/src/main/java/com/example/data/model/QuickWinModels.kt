@@ -50,7 +50,8 @@ data class TaskStep(
     val actionPrompt: String,
     val options: List<String>,
     val previewBonusCoins: Int,
-    val youtubeVideoUrl: String = ""
+    val youtubeVideoUrl: String = "",
+    val secondYoutubeVideoUrl: String = ""
 )
 
 data class CustomerDetailsSubmission(
