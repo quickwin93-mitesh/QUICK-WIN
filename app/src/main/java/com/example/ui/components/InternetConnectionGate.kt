@@ -6,7 +6,9 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -36,19 +39,20 @@ import kotlinx.coroutines.delay
 /**
  * App-wide online-only lock.
  *
- * The actual navigation graph is only composed while Android reports a validated
- * internet connection. Network callbacks, lifecycle resume events and a short
- * foreground recheck loop all update the same gate, so a previously logged-in
- * user cannot keep using screens after the connection is lost.
+ * The navigation graph stays composed behind the lock so the customer's exact
+ * screen, task, ad and video progress is retained. The opaque full-screen layer
+ * blocks all app interaction while the default network has no validated
+ * internet connection. Connectivity callbacks, lifecycle events and polling
+ * all re-check the real default network.
  */
 @Composable
 fun InternetConnectionGate(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    var isConnected by remember { mutableStateOf(hasValidatedInternet(context)) }
+    var hasInternet by remember { mutableStateOf(hasValidatedInternet(context)) }
 
     fun refreshConnection() {
-        isConnected = hasValidatedInternet(context)
+        hasInternet = hasValidatedInternet(context)
     }
 
     DisposableEffect(context, lifecycleOwner) {
@@ -56,23 +60,40 @@ fun InternetConnectionGate(content: @Composable () -> Unit) {
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val mainHandler = Handler(Looper.getMainLooper())
 
+        fun postRefresh(delayMillis: Long = 0L) {
+            mainHandler.postDelayed({ refreshConnection() }, delayMillis)
+        }
+
         val callback = object : ConnectivityManager.NetworkCallback() {
-            private fun refreshOnMainThread() {
-                mainHandler.post { refreshConnection() }
+            override fun onAvailable(network: Network) {
+                // Allow Android to finish selecting/validating the default route.
+                postRefresh(250L)
             }
 
-            override fun onAvailable(network: Network) = refreshOnMainThread()
-            override fun onLost(network: Network) = refreshOnMainThread()
-            override fun onUnavailable() = refreshOnMainThread()
+            override fun onLost(network: Network) {
+                // Re-check after route handover; mobile data may replace Wi-Fi.
+                postRefresh(250L)
+            }
+
+            override fun onUnavailable() {
+                postRefresh()
+            }
+
             override fun onCapabilitiesChanged(
                 network: Network,
                 networkCapabilities: NetworkCapabilities
-            ) = refreshOnMainThread()
+            ) {
+                postRefresh()
+            }
+
+            override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {
+                postRefresh()
+            }
         }
 
         val lifecycleObserver = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_RESUME) {
-                refreshConnection()
+                postRefresh()
             }
         }
 
@@ -82,29 +103,37 @@ fun InternetConnectionGate(content: @Composable () -> Unit) {
 
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
-            runCatching {
-                connectivityManager.unregisterNetworkCallback(callback)
-            }
+            runCatching { connectivityManager.unregisterNetworkCallback(callback) }
+            mainHandler.removeCallbacksAndMessages(null)
         }
     }
 
-    // Network callbacks are primary; this foreground recheck is a safety net for
-    // devices that delay or occasionally miss a connectivity callback.
+    // Polling is a fallback for devices that delay or miss network callbacks.
     LaunchedEffect(context) {
         while (true) {
             refreshConnection()
-            delay(1_000)
+            delay(500L)
         }
     }
 
+    // Do not let Android Back navigate through the locked app while offline.
+    BackHandler(enabled = !hasInternet) { }
+
     Box(modifier = Modifier.fillMaxSize()) {
-        // Keep the navigation graph composed while offline so the exact task,
-        // ad and video state is still on screen when validated internet returns.
+        // Keep this composed: removing the NavHost offline could reset transient
+        // task/ad/video state. The modal lock prevents customer interaction.
         content()
 
-        if (!isConnected) {
+        if (!hasInternet) {
             Surface(
-                modifier = Modifier.fillMaxSize().clickable(onClick = {}),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(10f)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {}
+                    ),
                 color = MaterialTheme.colorScheme.background
             ) {
                 Column(
@@ -115,9 +144,15 @@ fun InternetConnectionGate(content: @Composable () -> Unit) {
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "Internet Connection Required. Please connect to Wi-Fi or Mobile Data.",
-                        style = MaterialTheme.typography.titleMedium,
+                        text = "No Internet Connection",
+                        style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "QUICK WIN requires an active internet connection. Please turn on Wi-Fi or Mobile Data to continue.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 12.dp)
                     )
                     Button(
                         onClick = { refreshConnection() },
@@ -138,6 +173,8 @@ private fun hasValidatedInternet(context: Context): Boolean {
     val capabilities =
         connectivityManager.getNetworkCapabilities(activeNetwork) ?: return false
 
+    // Wi-Fi OR mobile data is acceptable, but a connected network without
+    // validated internet (for example, captive portal/no service) is not.
     return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
         capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 }
